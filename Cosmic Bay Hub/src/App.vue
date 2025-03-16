@@ -1,26 +1,9 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import HeadBar from './components/HeadBar.vue';
 </script>
 
 <template>
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="/vite.svg" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://vuejs.org/" target="_blank">
-      <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-    </a>
-  </div>
-  <div class="test">aaaaaa</div>
-  <yk-space>
-    <yk-button>主要按钮</yk-button>
-    <yk-button type="secondary">次要按钮</yk-button>
-    <yk-button type="outline">线框按钮</yk-button>
-  </yk-space>
-  <HelloWorld msg="Vite + Vue" />
-  <yk-space overflow="auto">
-    <yk-pagination :total="1000" fix-width />
-  </yk-space>
+<HeadBar></HeadBar>
 </template>
 
 <style scoped lang="less">
