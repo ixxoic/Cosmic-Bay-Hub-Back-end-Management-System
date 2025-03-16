@@ -9,6 +9,8 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
+    RouterLink: typeof import('vue-router')['RouterLink']
+    RouterView: typeof import('vue-router')['RouterView']
     YkButton: typeof import('@yike-design/ui')['YkButton']
     YkPagination: typeof import('@yike-design/ui')['YkPagination']
     YkSpace: typeof import('@yike-design/ui')['YkSpace']
