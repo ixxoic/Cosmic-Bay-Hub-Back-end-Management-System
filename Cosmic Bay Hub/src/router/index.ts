@@ -1,0 +1,30 @@
+import { createWebHistory, createRouter } from 'vue-router'
+
+import IndexView from '../views/IndexView.vue'
+
+const routes = [
+  {
+    path: '/',
+    name: 'home',
+    redirect: '/overview', //默认定位到总览
+    component: IndexView,
+    children: [
+      {
+        path: 'overview',
+        component: () => import('../views/OverView.vue'),
+      },
+      // {
+      //   path: 'posts',
+      //   component: UserPosts,
+      // },
+    ],
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+//导出路由
+export default router;
