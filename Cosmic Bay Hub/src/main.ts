@@ -3,6 +3,8 @@ import App from './App.vue'
 import '@yike-design/ui/es/index.less'
 //引入全局方法
 import { YkMessage, YkNotification } from '@yike-design/ui'
+//引入图标库
+import Icon from '@yike-design/ui/es/components/svg-icon'
 import './style.less'
 //注意这两个样式引入的顺序，因为样式是层叠式表现
 
@@ -13,5 +15,7 @@ const app = createApp(App)
 app.config.globalProperties.$notification = YkNotification
 app.config.globalProperties.$message = YkMessage
 
-app.use(router)
-app.mount('#app')
+app
+  .use(router)
+  .use(Icon)
+  .mount('#app')

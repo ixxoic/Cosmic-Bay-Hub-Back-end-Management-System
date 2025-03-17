@@ -1,7 +1,7 @@
 <template>
 <div class="head-bar">
-  <yk-space align="center" :size="12" style="cursor: pointer;">
-    <img src="../assets/Baymin.svg" class="logo">
+  <yk-space align="center" :size="12" style="cursor: pointer;" @click="backHome">
+    <img src="../../assets/Baymin.svg" class="logo">
     <span class="name">北冥博客后台</span>
   </yk-space>
   <yk-space align="center" size="xl">
@@ -18,7 +18,12 @@
 </template>
 
 <script setup lang="ts" name="HeadBar">
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
+const backHome = () => {
+  router.push('/')
+}
 </script>
 
 <style lang="less" scoped>

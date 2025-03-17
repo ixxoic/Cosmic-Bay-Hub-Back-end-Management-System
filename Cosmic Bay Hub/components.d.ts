@@ -8,9 +8,10 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    HeadBar: typeof import('./src/components/HeadBar.vue')['default']
+    HeadBar: typeof import('./src/components/bar/HeadBar.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     IconMailOutline: typeof import('@yike-design/ui/es/components/svg-icon')['IconMailOutline']
+    MenuBar: typeof import('./src/components/bar/MenuBar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     YkAvatar: typeof import('@yike-design/ui')['YkAvatar']
@@ -18,6 +19,7 @@ declare module 'vue' {
     YkButton: typeof import('@yike-design/ui')['YkButton']
     YkPagination: typeof import('@yike-design/ui')['YkPagination']
     YkSpace: typeof import('@yike-design/ui')['YkSpace']
+    YkText: typeof import('@yike-design/ui')['YkText']
     YkTheme: typeof import('@yike-design/ui')['YkTheme']
   }
 }
