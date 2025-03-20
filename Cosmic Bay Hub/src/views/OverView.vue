@@ -2,9 +2,9 @@
   <yk-space dir="vertical" size="xl">
     <TopTitle :is-search="false"></TopTitle>
     <gather></gather>
-    <yk-space style="width: 100%;">
+    <yk-space style="width: 100%;" size="xl">
       <datas></datas>
-      <div class="report" style="background-color: #fff; height: 30px;">评论</div>
+      <comment style="width: 50%;" :page-size="8" height="500px"></comment>
     </yk-space>
   </yk-space>
 </template>
@@ -13,6 +13,7 @@
 import TopTitle from '../components/bar/TopTitle.vue';
 import gather from '../components/overview/gather.vue'
 import datas from '../components/overview/datas.vue';
+import { comment } from '../components/reply/index';
 </script>
 
 <style lang="less" scoped>

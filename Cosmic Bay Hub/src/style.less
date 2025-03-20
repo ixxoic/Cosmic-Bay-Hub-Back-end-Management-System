@@ -5,3 +5,24 @@ body {
 #app {
   padding-top: 64px;
 }
+
+.card {
+  padding: @space-xl;
+  border-radius: @radius-m;
+  background: @bg-color-l;
+  width: 100%;
+
+  &_title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: @space-l;
+
+    &_name {
+      font-size: @size-l;
+      line-height: 1.4;
+      font-weight: 600;
+      color: @font-color-l;
+    }
+  }
+}

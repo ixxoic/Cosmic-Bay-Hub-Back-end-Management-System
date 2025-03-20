@@ -63,3 +63,27 @@ export const survey = Mock.mock({
     ]
   }
 })
+
+//评论
+export const comment = Mock.mock({
+  "data": {
+    "count": 123,
+    "list|123": [
+      {
+        "id|+1": 0,
+        "article": {
+          "id|+1": 2,
+          "title": "@ctitle(3,12)",
+        },
+        "user": {
+          "id|+1": 3,
+          "name": "@ctitle(3,12)",
+          "imgurl": "https://www.huohuo90.com:3003/user/6353b034dd4b583975e77fbe.png",
+        },
+        "comment": "@cparagraph(1,4)",
+        "moment": "@datetime()",
+        "complaint|0-12": 0,
+      }
+    ]
+  }
+})
