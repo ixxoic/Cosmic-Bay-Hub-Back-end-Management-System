@@ -14,3 +14,10 @@ export type ReplyData = {
   moment: string;
   complaint?: number;
 };
+
+//文章分组
+export type SubsetData = {
+  id: number;
+  name: string | number;
+  value: number;
+}

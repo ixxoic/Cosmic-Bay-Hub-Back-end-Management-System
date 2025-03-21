@@ -48,5 +48,9 @@ const cancleSearch = () => {
   .top-title {
     margin-top: 20px;
     margin-left: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-right: 24px;
   }
 </style>
