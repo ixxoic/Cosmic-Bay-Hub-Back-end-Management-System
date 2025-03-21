@@ -13,10 +13,10 @@ const routes = [
         path: 'overview',
         component: () => import('../views/OverView.vue'),
       },
-      // {
-      //   path: 'posts',
-      //   component: UserPosts,
-      // },
+      {
+        path: 'localfile',
+        component: () => import('../views/FileView.vue'),
+      }
     ],
   },
 ]
