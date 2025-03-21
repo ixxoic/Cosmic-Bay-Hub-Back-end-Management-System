@@ -17,7 +17,7 @@ export type ReplyData = {
 
 //文章分组
 export type SubsetData = {
-  id: number;
+  id: number | string;
   name: string | number;
   value: number;
 }

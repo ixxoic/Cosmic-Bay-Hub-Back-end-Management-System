@@ -107,11 +107,27 @@ export const state = Mock.mock({
 //分组
 export const subset = Mock.mock({
   "data": {
-    "count": 23,
+    // 计算 list 中所有 value 的总和
+    "count": function () {
+      const list = Mock.mock({
+        "list|4": [
+          {
+            "id|+1": 0,
+            "name": "@ctitle(2,4)",
+            "value|0-30": 5,
+          }
+        ]
+      }).list;
+      let totalValue = 0;
+      for (let i = 0; i < list.length; i++) {
+        totalValue += list[i].value;
+      }
+      return totalValue + 10; // 确保 count 大于或等于 list 中所有 value 的总和
+    },
     "list|4": [
       {
         "id|+1": 0,
-        "name": "@ctitle(2,6)",
+        "name": "@ctitle(2,4)",
         "value|0-30": 5,
       }
     ]

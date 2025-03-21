@@ -16,7 +16,7 @@
         </yk-tag>
         <yk-text type="danger" v-show="content?.complaint! > 0">举报 {{ content?.complaint }}</yk-text>
       </yk-space>
-      <IconDeleteOutline class="reply_main_delete" @click="deleteReply(props.content!.id)"/>
+      <IconDeleteOutline class="reply_main_delete" @click.stop="deleteReply(props.content!.id)"/>
     </yk-space>
   </yk-space>
 </template>
