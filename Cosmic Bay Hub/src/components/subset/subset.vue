@@ -20,17 +20,36 @@
         {{ item.name }}{{ item.value }}
       </div>
     </yk-space>
+    <yk-space>
+      <yk-popconfirm title="请输入分组名称" placement="bottom"
+      @cancel="cancel" @confirm="confirm">
+      <yk-text type="primary">
+        <IconCirclePlusOutline style="margin-right: 4px;"/>新建
+      </yk-text>
+      <template #content>
+        <div style="margin: 8px 4px 16px;">
+        <yk-input show-counter :limit="6" placeholder="请输入..." style="width: 208px;" v-model="inputValue"/>
+        </div>
+      </template>
+      </yk-popconfirm>
+      <yk-text type="primary">
+        <IconSettingsOutline style="margin-right: 4px;"/>管理图标
+      </yk-text>
+    </yk-space>
   </div>
 </template>
 
 <script setup lang="ts" name="subset">
-import { onMounted,ref } from 'vue';
+import { onMounted,ref,getCurrentInstance } from 'vue';
 import { subset, state } from '../../mock/data';
-// import type { SubsetData } from '../../utils/interface';
 import { useSubsetStore } from '../../store/subsetStore';
+import { valid } from 'mockjs';
 
 //store
 const subsetStore = useSubsetStore();
+
+//新建分组内容
+const inputValue = ref<number|string>()
 
 const emits = defineEmits(['nowSubset'])
 
@@ -52,6 +71,29 @@ const getSubset = () => {
   subsetStore.count = subset.data.count;
 }
 
+const proxy: any = getCurrentInstance()?.proxy
+//取消
+function cancel() {
+  inputValue.value = ""
+}
+function confirm() {
+  if (inputValue.value) {
+    //我们暂时先自己造一个，到时候会将数据拿给后端存到数据库中，再把id拿出来的
+    let obj = {
+      id: 'ixxioc',
+      name: inputValue.value,
+      value: 0,
+    }
+    subsetStore.data.push(obj)
+    inputValue.value = ""
+    proxy.$message({ type: 'primary', message: '创建成功' })
+  }
+  else {
+    proxy.$message({ type: 'warning', message: '请输入！' })
+  }
+  
+}
+
 onMounted(() => {
   getSubset();
 })
@@ -66,6 +108,13 @@ onMounted(() => {
     padding: @space-l @space-xl;
     border-radius: @radius-m;
     background-color: @bg-color-l;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .yk-text {
+      cursor: pointer;
+    }
 
     &_menu {
       padding: 0 @space-l;
