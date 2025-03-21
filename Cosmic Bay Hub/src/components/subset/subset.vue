@@ -32,10 +32,16 @@
         </div>
       </template>
       </yk-popconfirm>
-      <yk-text type="primary">
-        <IconSettingsOutline style="margin-right: 4px;"/>管理图标
+      <yk-text type="primary" @click="showModal(true)">
+        <IconSettingsOutline style="margin-right: 4px;"/>管理分组
       </yk-text>
     </yk-space>
+    <yk-modal v-model="visible" title="管理分组">
+      <subsetManage></subsetManage>
+      <template #footer>
+        <yk-button @click="showModal(false)">确定</yk-button>
+      </template>
+    </yk-modal>
   </div>
 </template>
 
@@ -43,7 +49,7 @@
 import { onMounted,ref,getCurrentInstance } from 'vue';
 import { subset, state } from '../../mock/data';
 import { useSubsetStore } from '../../store/subsetStore';
-import { valid } from 'mockjs';
+import subsetManage from './subsetManage.vue';
 
 //store
 const subsetStore = useSubsetStore();
@@ -72,10 +78,11 @@ const getSubset = () => {
 }
 
 const proxy: any = getCurrentInstance()?.proxy
-//取消
+//取消新建
 function cancel() {
   inputValue.value = ""
 }
+//新建分组
 function confirm() {
   if (inputValue.value) {
     //我们暂时先自己造一个，到时候会将数据拿给后端存到数据库中，再把id拿出来的
@@ -83,6 +90,7 @@ function confirm() {
       id: 'ixxioc',
       name: inputValue.value,
       value: 0,
+      moment: '2025-3-21 16:50',
     }
     subsetStore.data.push(obj)
     inputValue.value = ""
@@ -94,6 +102,11 @@ function confirm() {
   
 }
 
+//管理分组
+const visible = ref<boolean>(false)
+const showModal = (e: boolean) => {
+  visible.value = e
+}
 onMounted(() => {
   getSubset();
 })

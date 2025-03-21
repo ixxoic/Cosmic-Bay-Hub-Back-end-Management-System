@@ -129,6 +129,7 @@ export const subset = Mock.mock({
         "id|+1": 0,
         "name": "@ctitle(2,4)",
         "value|0-30": 5,
+        "moment": "@datetime()",
       }
     ]
   }

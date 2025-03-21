@@ -20,4 +20,5 @@ export type SubsetData = {
   id: number | string;
   name: string | number;
   value: number;
+  moment?: string;
 }
