@@ -2,6 +2,7 @@
   <yk-space size="m" class="reply">
     <yk-avatar
       img-url="https://www.huohuo90.com:3003/user/6353b034dd4b583975e77fbe.png"
+      v-if="isComment"
     ></yk-avatar>
     <yk-space dir="vertical" size="s" class="reply_main">
       <div class="reply_name">
@@ -9,7 +10,7 @@
         <yk-text  type="third" style="font-size: 12px;">{{ content?.moment }}</yk-text>
       </div>
       <yk-space type="secondary">{{ content?.comment }}</yk-space>
-      <yk-space size="s" align="center">
+      <yk-space size="s" align="center" v-if="isComment">
         <yk-tag type="success">
           {{ content?.article?.title }}
         </yk-tag>

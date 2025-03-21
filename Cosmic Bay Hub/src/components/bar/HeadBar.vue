@@ -6,7 +6,7 @@
   </yk-space>
   <yk-space align="center" size="xl">
     <yk-badge is-dot>
-      <IconMailOutline style="font-size: 20px;"/>
+      <IconMailOutline style="font-size: 20px;" @click="changeMessage(true)"/>
     </yk-badge>
     <div><yk-theme style="font-size: 18px;"/></div>
     <yk-avatar
@@ -14,15 +14,27 @@
     ></yk-avatar>
     <yk-button>退出</yk-button>
   </yk-space>
+  <message :active="active" @close="changeMessage(false)" :page-size="9"></message>
 </div>
 </template>
 
 <script setup lang="ts" name="HeadBar">
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { message } from '../reply/index';
+
+const active = ref<boolean>(false)
 
 const router = useRouter();
+
+//返回总览
 const backHome = () => {
   router.push('/')
+}
+
+//展开/关闭私信
+const changeMessage = (e: boolean) => {
+  active.value = e
 }
 </script>
 
