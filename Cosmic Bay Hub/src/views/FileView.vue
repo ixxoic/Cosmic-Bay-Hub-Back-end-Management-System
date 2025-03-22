@@ -9,12 +9,14 @@
       </template>
     </TopTitle>
     <subset></subset>
+    <files :page-size="8" :subset-id="-1"></files>
   </yk-space>
 </template>
 
 <script setup lang="ts" name="FileView">
 import TopTitle from '../components/bar/TopTitle.vue';
 import subset from '../components/subset/subset.vue';
+import files from '../components/files/files.vue';
 </script>
 
 <style lang="less" scoped>

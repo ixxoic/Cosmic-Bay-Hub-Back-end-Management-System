@@ -8,7 +8,7 @@
         <information v-for="item in comments" :key="item.id" :content="item" :isComment="true" @delete="deleteComment"></information>
       </yk-space>
     </yk-scrollbar>
-    <div class="comment_pagination">
+    <div class="pagination">
       <yk-pagination fix-width :total="count" style="margin-top: 12px" size="m" @change="changePage"/>
     </div>
   </div>
@@ -90,16 +90,16 @@ onMounted(() => {
       padding: 0 @space-xl;
     }
 
-    &_pagination {
+    .pagination {
       padding: @space-l @space-xl;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      border-top: 1px solid @line-color-s;
       position: absolute;
       bottom: 0;
       width: 100%;
       left: 0;
     }
+
   }
 </style>

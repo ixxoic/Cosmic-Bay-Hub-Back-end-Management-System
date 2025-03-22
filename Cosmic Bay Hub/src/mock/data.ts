@@ -134,3 +134,39 @@ export const subset = Mock.mock({
     ]
   }
 })
+
+//图片合集
+const photos = [
+  "a.jpg",
+  "b.jpg",
+  "c.jpg",
+  "d.jpg",
+  "e.jpg",
+  "f.jpg",
+  "g.jpg",
+  "h.jpg",
+  "i.jpg",
+  "j.jpg",
+  "k.jpg",
+  "l.jpg",
+  "m.jpg",
+  "n.jpg",
+  "o.jpg",
+  "p.jpg",
+  "q.jpg",
+]
+
+//文件数据
+export const mkfiles = Mock.mock({
+  "count": 64,
+  "list|64": [
+    {
+      "id|+1": 0,
+      "url|1": photos,
+      "fileName": "@ctitle(2, 12)",
+      "format": "jpeg",
+      "subsetId|0-4": 3,
+      "isLike|0-1": true,
+    }
+  ]
+})

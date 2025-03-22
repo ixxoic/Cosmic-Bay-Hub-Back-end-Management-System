@@ -21,8 +21,7 @@
       </div>
     </yk-space>
     <yk-space>
-      <yk-popconfirm title="请输入分组名称" placement="bottom"
-      @cancel="cancel" @confirm="confirm">
+      <yk-popconfirm title="请输入分组名称" placement="bottom" @cancel="cancel" @confirm="confirm" trigger="click">
       <yk-text type="primary">
         <IconCirclePlusOutline style="margin-right: 4px;"/>新建
       </yk-text>
