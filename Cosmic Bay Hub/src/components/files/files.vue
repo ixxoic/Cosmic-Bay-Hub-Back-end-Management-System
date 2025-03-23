@@ -78,6 +78,16 @@ const getFilesData = (e: boolean) => {
     (request.nowPage - 1) * request.pageSize,
     request.nowPage * request.pageSize
   )
+
+  //加入“是否选择”项
+  for (let i = 0; i < files.value.length; i++){
+    files.value[i].selected = false;
+  }
+
+  //加入“是否收藏”项
+  for (let i = 0; i < files.value.length; i++){
+    files.value[i].isLike = data.list.isLike;
+  }
 }
 
 //翻页

@@ -1,25 +1,42 @@
 <template>
   <div class="file-item">
-    <div class="file-item_img">
+    <div class="file-item_img" :class="{'file-item_selected': props.data?.selected}">
       <yk-image :src="url" width="200" height="200" :is-lazy="true" fit="contain"></yk-image>
       <yk-space class="file-item_tool">
-        <yk-space class="file-item_tool_like"><IconHeartOutline/></yk-space>
+        <yk-space class="file-item_tool_like" :class="{ 'file-item_beLike': props.data?.isLike }">
+          <IconStarFill @click="updateLike(props.data?.id!)"/>
+        </yk-space>
         <yk-space>
-          <IconDeleteOutline class="file-item_tool_delete"/>
-          <IconSwitchOutline class="file-item_tool_switch"/>
+          <IconDeleteOutline class="file-item_tool_delete" @click="deleteFile(props.data?.id!)"/>
+          <yk-popconfirm title="选择分组" placement="bottom" trigger="click" @cancel="cancel" @confirm="confirm">
+            <IconSwitchOutline class="file-item_tool_switch"/>
+            <template #content>
+              <yk-scrollbar ref="scrollbar" height="120px" class="subset">
+                <div v-for="item in subsetStore.data" class="subset-item" 
+                :class="{'subset-selected': subsetSelectedId == item.id}" @click="changeOption(item.id)">
+                  {{ item.name }} {{ item.value }}
+                </div>
+              </yk-scrollbar>
+            </template>
+          </yk-popconfirm>
         </yk-space>
       </yk-space>
-      <div class="file-item_img-check">
+      <div class="file-item_img-check" @click="selectFile(props.data?.id!)">
         <IconTickMinOutline style="color: #fff; font-size: 24px;"/>
       </div>
     </div>
-    <yk-space>{{ props.data?.fileName }}.{{ props.data?.format }}</yk-space>
+    <div class="file-item_name">
+      <p class="file-item_nameOfFile">{{ props.data?.fileName }}</p>
+      <p>.{{ props.data?.format }}</p>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts" name="filesItem">
-import { computed } from 'vue';
-import type{ FileData } from '../../utils/interface';
+import { ref,computed,getCurrentInstance } from 'vue';
+import type { FileData } from '../../utils/interface';
+import { useSubsetStore } from '../../store/subsetStore';
+import './files.less'
 
 type FilesItemProps = {
   data?: FileData
@@ -28,17 +45,64 @@ type FilesItemProps = {
 const props = withDefaults(defineProps<FilesItemProps>(), {
 })
 
+const emits = defineEmits(['changeLike', 'changeSubsetId', 'delete', 'selected']);
+
+//图片路径
 const url = computed(() => {
   return "src/assets/images/"+props.data?.url
 })
+
+//切换分组的气泡确认框
+const proxy: any = getCurrentInstance()?.proxy
+function cancel() {
+  // proxy.$message({ type: 'warning', message: '你点击了取消按钮' })
+}
+function confirm() {
+  //如果当前选择和之前不同
+  if (subsetSelectedId.value != props.data?.subsetId) {
+    let data = {
+      id: props.data?.id,
+      subsetId: subsetSelectedId.value,
+    }
+    emits("changeSubsetId", data);
+  }
+  proxy.$message({ type: 'primary', message: '修改分类成功' })
+}
+
+//获取分组数据
+const subsetStore = useSubsetStore();
+
+//当前选择的分类id
+const subsetSelectedId = ref<number|string>(props.data?.subsetId!);
+//切换分类选择
+const changeOption = (e: number|string) => {
+  subsetSelectedId.value = e;
+}
+
+//删除文件
+const deleteFile = (e: number|string) => {
+  emits("delete", e);
+}
+
+//选中文件
+const selectFile = (e: number|string) => {
+  emits("selected", e);
+}
+
+//修改文件收藏状态
+const updateLike = (e: number | string) => {
+  emits("changeLike", e);
+}
+
 </script>
 
 <style lang="less" scoped>
   .file-item {
     &_img {
       position: relative;
-      // background: @pcolor-1;
-
+      border-radius: @radius-s;
+      border: 2px solid @bg-color-l;
+    
       &-check {
         width: 26px;
         height: 26px;
@@ -49,6 +113,12 @@ const url = computed(() => {
         top: @space-s;
         cursor: pointer;
         border: 1px solid rgba(255, 255, 255, 0.56);
+        opacity: 0;
+
+        &:hover {
+          background: @ecolor-4;
+        }
+
       }
     }
 
@@ -56,6 +126,7 @@ const url = computed(() => {
         position: absolute;
         right: @space-s;
         bottom: @space-s;
+        opacity: 0;
 
         .yk-icon {
           width: 32px;
@@ -68,7 +139,7 @@ const url = computed(() => {
         }
 
         &_like:hover {
-          color: @ecolor;
+          color: rgb(255, 191, 0);
         }
 
         &_delete:hover {
@@ -83,5 +154,62 @@ const url = computed(() => {
           backdrop-filter: blur(2px);
         }
       }
+
+    &_img:hover {
+      background: @ecolor-1;
+      .file-item_img-check{
+        opacity: 1;
+      }
+      .file-item_tool{
+        opacity: 1;
+      }
+    }
+
+    &_selected {
+      background: @ecolor-1;
+      border: 2px solid @ecolor-3;
+
+      .file-item_img-check {
+        opacity: 1;
+        background: @ecolor-5;
+        .yk-icon {
+          opacity: 1;
+        }
+      }
+
+      .file-item_tool {
+        opacity: 0;
+        .yk-icon {
+          cursor: default;
+        }
+      }
+
+      &:hover {
+        .file-item_tool {
+          opacity: 0;
+        }
+      }
+    }
+
+    &_beLike {
+      .yk-icon {
+        color: rgb(255, 191, 0);
+      }
+    }
+
+    &_name {
+      padding-top: @space-l;
+      display: flex;
+      justify-content: center;
+      
+      &OfFile {
+        overflow: hidden;
+        display: -webkit-box;
+        line-clamp: 1;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        text-overflow: ellipsis;
+      }
+    }
   }
 </style>

@@ -166,7 +166,7 @@ export const mkfiles = Mock.mock({
       "fileName": "@ctitle(2, 12)",
       "format": "jpeg",
       "subsetId|0-4": 3,
-      "isLike|0-1": true,
+      "isLike|1-1": [true, false]
     }
   ]
 })
