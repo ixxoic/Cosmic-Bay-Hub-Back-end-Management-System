@@ -45,7 +45,7 @@ type FilesItemProps = {
 const props = withDefaults(defineProps<FilesItemProps>(), {
 })
 
-const emits = defineEmits(['changeLike', 'changeSubsetId', 'delete', 'selected']);
+const emits = defineEmits(['changeLike', 'changeSubset', 'delete', 'selected']);
 
 //图片路径
 const url = computed(() => {
@@ -64,7 +64,7 @@ function confirm() {
       id: props.data?.id,
       subsetId: subsetSelectedId.value,
     }
-    emits("changeSubsetId", data);
+    emits("changeSubset", data);
   }
   proxy.$message({ type: 'primary', message: '修改分类成功' })
 }
@@ -98,6 +98,7 @@ const updateLike = (e: number | string) => {
 
 <style lang="less" scoped>
   .file-item {
+    width: 204px;
     &_img {
       position: relative;
       border-radius: @radius-s;
