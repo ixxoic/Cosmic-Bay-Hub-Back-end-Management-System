@@ -60,29 +60,22 @@ const checkedAll = ref(false)
 const handleChangeAll = (value: boolean) => {
   indeterminate.value = false
 
-  //先清空被选择文件id数组
-  selectedFilesId.value = []
   if (value) {
     checkedAll.value = true
-    for (let i = 0; i < files.value.length; i++){
-      files.value[i].selected = true;
-      selectedFilesId.value.push(files.value[i].id);
-    }
+    selectedFilesId.value = files.value.map((item:any) => item.id)
+    files.value = files.value.map((item: any) => ({ ...item, selected: true }));
   }
   else {
     checkedAll.value = false
-    for (let i = 0; i < files.value.length; i++){
-      files.value[i].selected = false;
-    }
+    selectedFilesId.value = [];
+    files.value = files.value.map((item: any) => ({ ...item, selected: false }));
   }
 }
 
 //取消选择
 const cancelSelect = () => {
-  for (let i = 0; i < files.value.length; i++){
-    files.value[i].selected = false;   
-  }
-  selectedFilesId.value = []
+  selectedFilesId.value = [];
+  files.value = files.value.map((item: any) => ({ ...item, selected: false }));
 }
 
 //store
@@ -93,14 +86,15 @@ const subsetSelectedId = ref<number | string>();
 //切换分组
 const changeOption = (e: number|string) => {
   subsetSelectedId.value = e;
+  // cancelSelect();
 }
 
 const proxy: any = getCurrentInstance()?.proxy
 function cancel() {
-  proxy.$message({ type: 'warning', message: '你点击了取消按钮' })
+  // proxy.$message({ type: 'warning', message: '你点击了取消按钮' })
 }
 function confirm() {
-  proxy.$message({ type: 'primary', message: '你点击了确认按钮' })
+  proxy.$message({ type: 'primary', message: '修改分组成功！' })
 }
 
 //总数
@@ -132,14 +126,10 @@ const getFilesData = (e: boolean) => {
   )
 
   //加入“是否选择”项
-  for (let i = 0; i < files.value.length; i++){
-    files.value[i].selected = false;
-  }
+  files.value = files.value.map((item: any) => ({ ...item, selected: false }));
 
   //加入“是否收藏”项
-  for (let i = 0; i < files.value.length; i++){
-    files.value[i].isLike = data.list.isLike;
-  }
+  files.value = files.value.map((item: any) => ({ ...item, isLike: data.list.isLike }));
 }
 
 //翻页
@@ -153,29 +143,29 @@ const selectedFilesId = ref<number[]>([]);
 
 //选择单个文件
 const selectFile = (e: number) => {
-  for (let i = 0; i < files.value.length; i++){
-    if (files.value[i].id == e) {
-      files.value[i].selected = !files.value[i].selected
-      if (files.value[i].selected) {
-        selectedFilesId.value.push(e);
-      }
-      else {
-        selectedFilesId.value = selectedFilesId.value.filter((item) => {
-          return item !== e;
-        })
-      }
-      //半选与全选
-      if (selectedFilesId.value.length == 0) {
-        indeterminate.value = false;
-        checkedAll.value = false;
-      } else if (selectedFilesId.value.length == files.value.length) {
-        indeterminate.value = false;
-        checkedAll.value = true;
+  files.value = files.value.map((item: any) => {
+    if (item.id === e) {
+      const newSelected = !item.selected;
+      if (newSelected) {
+        selectedFilesId.value = [...selectedFilesId.value, e];
       } else {
-        indeterminate.value = true;
-        checkedAll.value = false;
+        selectedFilesId.value = selectedFilesId.value.filter(id => id !== e);
       }
+      return { ...item, selected: newSelected };
     }
+    return item;
+  });
+
+  //半选与全选
+  if (selectedFilesId.value.length == 0) {
+    indeterminate.value = false;
+    checkedAll.value = false;
+  } else if (selectedFilesId.value.length == files.value.length) {
+    indeterminate.value = false;
+    checkedAll.value = true;
+  } else {
+    indeterminate.value = true;
+    checkedAll.value = false;
   }
 }
 
@@ -185,17 +175,15 @@ const deleteFile = (e: number) => {
   files.value = files.value.filter((item: any) => {
     return item.id !== e
   })
+  proxy.$message({ type: 'primary', message: '删除成功！' })
 }
 //全部删除
 const deleteAll = () => {
   if (selectedFilesId.value.length > 0) {
-    for (let i = 0; i < selectedFilesId.value.length; i++) {
-      files.value = files.value.filter((item: any) => {
-        return item.id !== selectedFilesId.value[i];
-      })
-    }
+    files.value = files.value.filter((item: any) => !selectedFilesId.value.includes(item.id));
     selectedFilesId.value = [];
   }
+  proxy.$message({ type: 'primary', message: '删除成功！' })
 }
 
 //切换单个文件分组
@@ -208,32 +196,29 @@ const beLikedFilesId = ref<number[]>([]);
 
 //更新文件收藏状态
 const changeLike = (e: number) => {
-  for (let i = 0; i < files.value.length; i++){
-    if (files.value[i].id == e) {
-      files.value[i].isLike = !files.value[i].isLike
-      if (files.value[i].isLike) {
-        beLikedFilesId.value.push(e);
+  files.value = files.value.map((item: any) => {
+    if (item.id === e) {
+      const newIsLike = !item.isLike;
+      if (newIsLike) {
+        beLikedFilesId.value = [...beLikedFilesId.value, e];
+      } else {
+        beLikedFilesId.value = beLikedFilesId.value.filter(id => id !== e);
       }
-      else {
-        beLikedFilesId.value = beLikedFilesId.value.filter((item) => {
-          return item !== e;
-        })
-      }
+      return { ...item, isLike: newIsLike };
     }
-  }
+    return item;
+  });
 }
 
 //一键全部收藏
 const likeAll = () => {
   if (selectedFilesId.value.length > 0) {
-    for (let i = 0; i < selectedFilesId.value.length; i++) {
-      for (let j = 0; j < files.value.length; j++){
-        if (files.value[j].id == selectedFilesId.value[i]) {
-          files.value[j].isLike = !files.value[j].isLike;
-        }
+    files.value = files.value.map((item: any) => {
+      if (selectedFilesId.value.includes(item.id)) {
+        return { ...item, isLike: !item.isLike };
       }
-    }
-    selectedFilesId.value = [];
+      return item;
+    });
   }
   cancelSelect();
 }

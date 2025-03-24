@@ -11,6 +11,7 @@ declare module 'vue' {
     Comment: typeof import('./src/components/reply/comment.vue')['default']
     Datas: typeof import('./src/components/overview/datas.vue')['default']
     Files: typeof import('./src/components/files/files.vue')['default']
+    Files_pro: typeof import('./src/components/files/files_pro.vue')['default']
     FilesItem: typeof import('./src/components/files/filesItem.vue')['default']
     Gather: typeof import('./src/components/overview/gather.vue')['default']
     HeadBar: typeof import('./src/components/bar/HeadBar.vue')['default']

@@ -65,7 +65,7 @@ function confirm() {
       subsetId: subsetSelectedId.value,
     }
     emits("changeSubset", data);
-    proxy.$message({ type: 'primary', message: '修改分类成功' })
+    proxy.$message({ type: 'primary', message: '修改分组成功' })
   }
 }
 
