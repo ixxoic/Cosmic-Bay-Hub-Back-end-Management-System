@@ -65,8 +65,8 @@ function confirm() {
       subsetId: subsetSelectedId.value,
     }
     emits("changeSubset", data);
+    proxy.$message({ type: 'primary', message: '修改分类成功' })
   }
-  proxy.$message({ type: 'primary', message: '修改分类成功' })
 }
 
 //获取分组数据
@@ -194,7 +194,7 @@ const updateLike = (e: number | string) => {
 
     &_beLike {
       .yk-icon {
-        color: rgb(255, 191, 0);
+        color: #F5AC08;
       }
     }
 

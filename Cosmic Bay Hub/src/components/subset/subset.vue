@@ -1,6 +1,6 @@
 <template>
   <div class="category">
-    <yk-space>
+    <yk-space wrap>
       <div class="category_menu" :class="{'category_menu-selected': selected == '-1all'}"
         @click="changeOption(-1,'all')">
         全部{{ subsetStore.count }}
@@ -20,7 +20,7 @@
         {{ item.name }}{{ item.value }}
       </div>
     </yk-space>
-    <yk-space>
+    <yk-space style="flex: none;">
       <yk-popconfirm title="请输入分组名称" placement="bottom" @cancel="cancel" @confirm="confirm" trigger="click">
       <yk-text type="primary">
         <IconCirclePlusOutline style="margin-right: 4px;"/>新建

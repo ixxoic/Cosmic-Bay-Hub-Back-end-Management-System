@@ -1,19 +1,31 @@
 <template>
   <div class="files">
-    <div class="files_tool" v-show="selectedFilesId.length > 0">
+    <div class="files_tool">
+      <!-- v-show="selectedFilesId.length > 0" -->
       <yk-space>
         <yk-checkbox :checked="checkedAll" :indeterminate="indeterminate" @change="handleChangeAll">全选</yk-checkbox>
         <yk-text>已选择{{ selectedFilesId.length }}项内容</yk-text>
         <yk-text type="primary" style="cursor: pointer;" @click="cancelSelect">取消选择</yk-text>
       </yk-space>
       <yk-space>
-        <IconDeleteOutline class="files_tool_delete"/>
-        <IconHeartOutline class="files_tool_like"/>
+        <IconStarFill class="files_tool_like" @click="likeAll"/>
+        <IconDeleteOutline class="files_tool_delete" @click="deleteAll"/>
+        <yk-popconfirm title="修改分组" placement="bottomRight" trigger="click" @cancel="cancel" @confirm="confirm">
+          <IconSwitchOutline class="files_tool_switch"/>
+          <template #content>
+            <yk-scrollbar ref="scrollbar" height="148px" class="subset">
+              <div v-for="item in subsetStore.data" class="subset-item"
+                :class="{'subset-selected': subsetSelectedId == item.id}" @click="changeOption(item.id)">
+                {{ item.name }} {{ item.value }}
+              </div>
+            </yk-scrollbar>
+          </template>
+        </yk-popconfirm>
       </yk-space>
     </div>
     <div class="files_main">
       <filesItem v-for="item in files" :data="item" :key="item.id"
-      @change-like="changeLike" @change-subset-id="changeSubset" @delete="deleteFile" @selected="selectFile"</filesItem>
+      @change-like="changeLike" @change-subset="changeSubset" @delete="deleteFile" @selected="selectFile"></filesItem>
     </div>
     <div class="pagination">
       <yk-pagination :total="count" size="m" @change="changePage"></yk-pagination>
@@ -22,9 +34,11 @@
 </template>
 
 <script setup lang="ts" name="files">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, getCurrentInstance } from 'vue';
 import { mkfiles } from '../../mock/data';
 import filesItem from './filesItem.vue';
+import { useSubsetStore } from '../../store/subsetStore';
+import './files.less'
 
 
 //父组件需要传过来的props
@@ -69,6 +83,24 @@ const cancelSelect = () => {
     files.value[i].selected = false;   
   }
   selectedFilesId.value = []
+}
+
+//store
+const subsetStore = useSubsetStore();
+
+//当前的分类id
+const subsetSelectedId = ref<number | string>();
+//切换分组
+const changeOption = (e: number|string) => {
+  subsetSelectedId.value = e;
+}
+
+const proxy: any = getCurrentInstance()?.proxy
+function cancel() {
+  proxy.$message({ type: 'warning', message: '你点击了取消按钮' })
+}
+function confirm() {
+  proxy.$message({ type: 'primary', message: '你点击了确认按钮' })
 }
 
 //总数
@@ -147,19 +179,63 @@ const selectFile = (e: number) => {
   }
 }
 
-//更新文件收藏状态
-const changeLike = (e: number) => {
-  
+//删除
+//删除单个文件
+const deleteFile = (e: number) => {
+  files.value = files.value.filter((item: any) => {
+    return item.id !== e
+  })
+}
+//全部删除
+const deleteAll = () => {
+  if (selectedFilesId.value.length > 0) {
+    for (let i = 0; i < selectedFilesId.value.length; i++) {
+      files.value = files.value.filter((item: any) => {
+        return item.id !== selectedFilesId.value[i];
+      })
+    }
+    selectedFilesId.value = [];
+  }
 }
 
 //切换单个文件分组
 const changeSubset = (e: number) => {
-  
+  console.log(e);
 }
 
-//删除单个文件
-const deleteFile = (e: number) => {
-  
+//被收藏的文件的id数组
+const beLikedFilesId = ref<number[]>([]);
+
+//更新文件收藏状态
+const changeLike = (e: number) => {
+  for (let i = 0; i < files.value.length; i++){
+    if (files.value[i].id == e) {
+      files.value[i].isLike = !files.value[i].isLike
+      if (files.value[i].isLike) {
+        beLikedFilesId.value.push(e);
+      }
+      else {
+        beLikedFilesId.value = beLikedFilesId.value.filter((item) => {
+          return item !== e;
+        })
+      }
+    }
+  }
+}
+
+//一键全部收藏
+const likeAll = () => {
+  if (selectedFilesId.value.length > 0) {
+    for (let i = 0; i < selectedFilesId.value.length; i++) {
+      for (let j = 0; j < files.value.length; j++){
+        if (files.value[j].id == selectedFilesId.value[i]) {
+          files.value[j].isLike = !files.value[j].isLike;
+        }
+      }
+    }
+    selectedFilesId.value = [];
+  }
+  cancelSelect();
 }
 
 onMounted(() => {
@@ -200,7 +276,18 @@ onMounted(() => {
         cursor: pointer;
 
         &:hover {
-          color: @ecolor;
+          color: #F5AC08;
+        }
+      }
+
+      &_switch {
+        width: 20px;
+        height: 20px;
+        color: @font-color-s;
+        cursor: pointer;
+
+        &:hover {
+          color: @font-color-l;
         }
       }
     }
