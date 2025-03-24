@@ -14,6 +14,10 @@
         @click="changeOption(subsetStore.exclude.id,'exclude')">
         {{ subsetStore.exclude.name }}{{ subsetStore.exclude.value }}
       </div>
+      <div class="category_menu" :class="{'category_menu-selected': selected == '0beLiked'}"
+        @click="changeOption(0,'beLiked')">
+        已收藏{{ subsetStore.beLiked }}
+      </div>
       <div class="category_menu" v-for="item in subsetStore.data" :key="item.id"
         :class="{'category_menu-selected': selected == item.id + 'subset'}"
         @click="changeOption(item.id,'subset')">

@@ -104,6 +104,17 @@ export const state = Mock.mock({
   ]
 })
 
+//文章收藏情况
+// export const beLiked = Mock.mock({
+//   "data": [
+//     {
+//       "id": 0,
+//       "name": "已收藏",
+//       "value|0-30": 7,
+//     }
+//   ]
+// })
+
 //分组
 export const subset = Mock.mock({
   "data": {
