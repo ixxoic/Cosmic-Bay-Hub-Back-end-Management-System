@@ -33,3 +33,25 @@ export interface FileData {
   selected?: boolean;  //是否选择
   isLike: boolean;  //是否收藏
 }
+
+//标签
+export interface LabelData {
+  id: number | string;
+  name: number | string;
+  moment?: string;
+}
+
+//文章
+export interface ArticleData {
+  id: number;
+  title: string;
+  subsetId: number;
+  moment: Date;
+  label?: string[];  //标签可以有多个
+  introduce?: string; //简介
+  cover?: string; //封面地址
+  views: number; //查看次数
+  state: number; //状态 0未发布 1已发布
+  comment: number;
+  praise: number; //点赞次数
+}

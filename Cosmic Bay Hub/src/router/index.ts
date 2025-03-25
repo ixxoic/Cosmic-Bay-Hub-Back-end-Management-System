@@ -16,6 +16,10 @@ const routes = [
       {
         path: 'localfile',
         component: () => import('../views/FileView.vue'),
+      },
+      {
+        path: 'article',
+        component: () => import('../views/ArticleView.vue'),
       }
     ],
   },

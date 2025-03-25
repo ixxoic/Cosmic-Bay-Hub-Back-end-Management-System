@@ -8,6 +8,8 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    Article: typeof import('./src/components/article/article.vue')['default']
+    ArticleItem: typeof import('./src/components/article/articleItem.vue')['default']
     Comment: typeof import('./src/components/reply/comment.vue')['default']
     Datas: typeof import('./src/components/overview/datas.vue')['default']
     Files: typeof import('./src/components/files/files.vue')['default']
@@ -27,6 +29,8 @@ declare module 'vue' {
     IconSwitchOutline: typeof import('@yike-design/ui/es/components/svg-icon')['IconSwitchOutline']
     IconTickMinOutline: typeof import('@yike-design/ui/es/components/svg-icon')['IconTickMinOutline']
     Information: typeof import('./src/components/reply/information.vue')['default']
+    Label: typeof import('./src/components/label/label.vue')['default']
+    LabelManage: typeof import('./src/components/label/labelManage.vue')['default']
     Line: typeof import('./src/components/echarts/line.vue')['default']
     MenuBar: typeof import('./src/components/bar/MenuBar.vue')['default']
     Message: typeof import('./src/components/reply/message.vue')['default']

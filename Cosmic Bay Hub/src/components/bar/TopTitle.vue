@@ -52,5 +52,6 @@ const cancleSearch = () => {
     justify-content: space-between;
     align-items: center;
     padding-right: 24px;
+    width: 100%;
   }
 </style>

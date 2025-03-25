@@ -1,6 +1,6 @@
 <template>
-  <yk-space dir="vertical" size="xl" class="file-view">
-    <TopTitle :is-search="false" name="本地文件" style="width: 100%;">
+  <yk-space dir="vertical" size="l" class="file-view">
+    <TopTitle :is-search="false" name="本地文件" style="margin-bottom: 8px;">
       <template #custom>
         <yk-space align="center">
           <yk-text type="third">图片、视频、音频大小不超过20M</yk-text>

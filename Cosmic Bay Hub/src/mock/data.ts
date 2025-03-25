@@ -181,3 +181,34 @@ export const mkfiles = Mock.mock({
     }
   ]
 })
+
+//标签信息
+export const mklabel = Mock.mock({
+  "data": {
+    "count": 123,
+    "list|4": [{
+      "id|+1": 0,
+      "name": "@ctitle(2,4)",
+      "moment": "@datetime()",
+    }]
+  }
+})
+
+//文章数据
+export const mkarticle = Mock.mock({
+  "count": 64,
+  "list|64": [
+    {
+      "id|+1": 0,
+      "cover|1": photos,
+      "moment": "@datetime()",
+      "label|0-3": ["@ctitle(2,4)"],
+      "introduce": "@cparagraph(1,4)",
+      "views|27-319": 63,
+      "comment|6-94": 8,
+      "praise|22-93": 42,
+      "format": "jpeg",
+      "state|0-1": 0,
+    }
+  ]
+})
