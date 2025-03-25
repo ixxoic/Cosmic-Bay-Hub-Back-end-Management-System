@@ -5,7 +5,7 @@
         <yk-image :src="cover" width="160" height="120" :is-lazy="true" :preview="false" fit="cover"/>
         <p class="article-item_unpublish" v-if="props.data?.state === 0">未发布</p>
       </div>
-      <div>
+      <div style="width: 100%;">
         <p class="article-item_title">{{ props.data?.title }}</p>
         <p class="article-item_introduce">{{ props.data?.introduce }}</p>
         <div class="article-item_datas">
@@ -23,6 +23,21 @@
               <yk-text type="third"><IconLikeOutline/>{{ props.data?.praise }}</yk-text>
               <yk-text type="third"><IconCommentOutline/>{{ props.data?.comment }}</yk-text>
             </yk-space>
+          </yk-space>
+          <yk-space class="article-item_control" size="xl">
+            <yk-tooltip placement="top" title="撤回" v-if="props.data?.state === 1">
+              <IconRevokeOutline @click="updateState(0)"/>
+            </yk-tooltip>
+            <yk-tooltip placement="top" title="发布" v-if="props.data?.state === 0">
+              <IconSendOutline @click="updateState(1)"/>
+            </yk-tooltip>
+            <yk-tooltip placement="top" title="编辑">
+              <IconFillOutline/>
+            </yk-tooltip>
+            <yk-popconfirm trigger="click" placement="topRight" title="确定删除" content="删除将不可恢复"
+              @confirm="deleteArticle()">
+              <IconDeleteOutline/>
+            </yk-popconfirm>
           </yk-space>
         </div>
       </div>
@@ -47,10 +62,22 @@ type ArticleItemProps = {
 const props = withDefaults(defineProps<ArticleItemProps>(), {
 })
 
+const emits = defineEmits(["delete", "state"]);
+
 //拼接封面地址
 const cover = computed(() => {
   return './src/assets/images/' + props.data?.cover
 })
+
+//删除文章
+const deleteArticle = () => {
+  emits("delete", props.data?.id);
+}
+
+//修改状态，传入的参数就是文章状态
+const updateState = (e: number) => {
+  emits("state", { id: props.data?.id, state: e });
+}
 
 </script>
 
@@ -99,6 +126,25 @@ const cover = computed(() => {
       color: @font-color-l;
       margin-bottom: @space-m;
       max-width: 720px;
+    }
+
+    &_datas {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    &_control {
+      .yk-icon {
+        width: 20px;
+        height: 20px;
+        color: @font-color-s;
+        cursor: pointer;
+
+        &:hover {
+          color: @ecolor-6;
+        }
+      }
     }
   }
 </style>
