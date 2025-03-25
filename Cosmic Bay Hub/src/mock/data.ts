@@ -201,13 +201,14 @@ export const mkarticle = Mock.mock({
     {
       "id|+1": 0,
       "cover|1": photos,
+      "title": "@ctitle(4,12)",
       "moment": "@datetime()",
       "label|0-3": ["@ctitle(2,4)"],
       "introduce": "@cparagraph(1,4)",
+      "subsetId|0-4": 0,
       "views|27-319": 63,
       "comment|6-94": 8,
       "praise|22-93": 42,
-      "format": "jpeg",
       "state|0-1": 0,
     }
   ]

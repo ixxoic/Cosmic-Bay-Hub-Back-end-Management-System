@@ -1,8 +1,20 @@
 <template>
-  <div class="article-item">yk</div>
+  <div class="article-item">
+    <yk-space size="xl">
+      <div class="article-item_cover">
+        <yk-image :src="cover" width="160" height="120" :is-lazy="true" :preview="false" fit="cover"/>
+        <p class="article-item_unpublish" v-if="props.data?.state === 0">未发布</p>
+      </div>
+      <div>
+        <p class="article-item_title">{{ props.data?.title }}</p>
+        <p class="article-item_introduce">{{ props.data?.introduce }}</p>
+      </div>
+    </yk-space>
+  </div>
 </template>
 
 <script setup lang="ts" name="articleItem">
+import { computed } from 'vue';
 import type { ArticleData } from '../../utils/interface';
 
 //接收父组件传来的props
@@ -13,6 +25,11 @@ type ArticleItemProps = {
 const props = withDefaults(defineProps<ArticleItemProps>(), {
 })
 
+//拼接封面地址
+const cover = computed(() => {
+  return './src/assets/images/' + props.data?.cover
+})
+
 </script>
 
 <style lang="less" scoped>
@@ -21,5 +38,35 @@ const props = withDefaults(defineProps<ArticleItemProps>(), {
     background: @bg-color-l;
     padding: @space-xl;
     width: 100%;
+
+    &_cover {
+      position: relative;
+      border-radius: @radius-m;
+      overflow: hidden;
+      width: 160px;
+      flex: none;
+    }
+
+    &_unpublish {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      text-align: center;
+      background: rgba(255, 192, 203,0.7);
+      line-height: 36px;
+      color: @white;
+      font-weight: 600;
+    }
+
+    &_title {
+      font-size: 18px;
+      font-weight: 600;
+      padding-bottom: @space-s;
+    }
+
+    &_introduce {
+      font-size: 15px;
+      line-height: 1,54;
+    }
   }
 </style>

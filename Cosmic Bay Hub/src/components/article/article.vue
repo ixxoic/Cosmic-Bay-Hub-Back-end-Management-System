@@ -13,7 +13,7 @@ import type { ArticleData } from '../../utils/interface';
 const props = defineProps({
   pageSize: {
     type: Number,
-    default: 8,
+    default: 6,
   },
   subsetId: {
     type: Number,
