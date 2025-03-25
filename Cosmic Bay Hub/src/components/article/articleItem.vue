@@ -8,6 +8,23 @@
       <div>
         <p class="article-item_title">{{ props.data?.title }}</p>
         <p class="article-item_introduce">{{ props.data?.introduce }}</p>
+        <div class="article-item_datas">
+          <yk-space size="xl">
+            <yk-text type="secondary">
+              {{ subsetStore.subsetName(props.data?.subsetId) }}
+              <yk-text type="secondary" v-if="props.data!.label!.length > 0">
+                /
+                <span v-for="item in props.data?.label" style="padding-right: 4px;">{{ item }}</span>
+              </yk-text>
+            </yk-text>
+            <yk-text type="third">{{ moment(props.data?.moment!) }}</yk-text>
+            <yk-space>
+              <yk-text type="third"><IconEyeOutline/>{{ props.data?.views }}</yk-text>
+              <yk-text type="third"><IconLikeOutline/>{{ props.data?.praise }}</yk-text>
+              <yk-text type="third"><IconCommentOutline/>{{ props.data?.comment }}</yk-text>
+            </yk-space>
+          </yk-space>
+        </div>
       </div>
     </yk-space>
   </div>
@@ -16,6 +33,11 @@
 <script setup lang="ts" name="articleItem">
 import { computed } from 'vue';
 import type { ArticleData } from '../../utils/interface';
+import { useSubsetStore } from '../../store/subsetStore';
+import { moment } from '../../utils/moment';
+
+//store
+const subsetStore = useSubsetStore();
 
 //接收父组件传来的props
 type ArticleItemProps = {
@@ -65,8 +87,18 @@ const cover = computed(() => {
     }
 
     &_introduce {
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1,54;
+      height: 48px;
+      overflow: hidden;
+      display: -webkit-box;
+      line-clamp: 2;  //提高兼容性
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      text-overflow: ellipsis;
+      color: @font-color-l;
+      margin-bottom: @space-m;
+      max-width: 720px;
     }
   }
 </style>
