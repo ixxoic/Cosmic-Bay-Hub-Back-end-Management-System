@@ -213,3 +213,32 @@ export const mkarticle = Mock.mock({
     }
   ]
 })
+
+//图片数组
+const photoarr = [
+  ["a.jpg"],
+  ["b.jpg", "c.jpg"],
+  ["d.jpg", "e.jpg", "f.jpg", "g.jpg"],
+  ["h.jpg", "i.jpg", "j.jpg"],
+  ["k.jpg", "l.jpg"],
+  ["m.jpg", "n.jpg"],
+  ["o.jpg", "p.jpg", "q.jpg"],
+]
+
+//图库数据
+export const mkgallery = Mock.mock({
+  "count": 64,
+  "list|64": [
+    {
+      "id|+1": 0,
+      "cover|1": photos,
+      "title": "@ctitle(4,12)",
+      "moment": "@datetime()",
+      "label|0-3": ["@ctitle(2,4)"],
+      "subsetId|0-4": 0,
+      "views|27-319": 63,
+      "praise|22-93": 42,
+      "content|1": photoarr,
+    }
+  ]
+})

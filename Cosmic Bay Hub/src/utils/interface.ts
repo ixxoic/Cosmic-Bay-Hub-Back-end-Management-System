@@ -54,4 +54,5 @@ export interface ArticleData {
   state: number; //状态 0未发布 1已发布
   comment: number;
   praise: number; //点赞次数
+  content?: string | string[];
 }

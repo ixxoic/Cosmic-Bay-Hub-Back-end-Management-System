@@ -15,6 +15,8 @@ declare module 'vue' {
     Files: typeof import('./src/components/files/files.vue')['default']
     Files_pro: typeof import('./src/components/files/files_pro.vue')['default']
     FilesItem: typeof import('./src/components/files/filesItem.vue')['default']
+    Gallery: typeof import('./src/components/gallery/gallery.vue')['default']
+    GalleryItem: typeof import('./src/components/gallery/galleryItem.vue')['default']
     Gather: typeof import('./src/components/overview/gather.vue')['default']
     HeadBar: typeof import('./src/components/bar/HeadBar.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
