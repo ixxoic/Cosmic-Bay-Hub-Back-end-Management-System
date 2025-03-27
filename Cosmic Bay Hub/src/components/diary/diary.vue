@@ -20,7 +20,7 @@ const proxy:any = getCurrentInstance()?.proxy
 const props = defineProps({
   pageSize: {
     type: Number,
-    default: 6,
+    default: 4,
   },
   searchTerm: {
     type: String,
