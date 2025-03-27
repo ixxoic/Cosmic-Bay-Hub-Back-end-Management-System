@@ -24,6 +24,10 @@ const routes = [
       {
         path: 'gallery',
         component: () => import('../views/GalleryView.vue'),
+      },
+      {
+        path: 'diary',
+        component: () => import('../views/DiaryView.vue'),
       }
     ],
   },

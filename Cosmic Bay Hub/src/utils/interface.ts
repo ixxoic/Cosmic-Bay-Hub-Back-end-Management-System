@@ -56,3 +56,14 @@ export interface ArticleData {
   praise: number; //点赞次数
   content?: string | string[];
 }
+
+//日记
+export interface DiaryData {
+  id: number;
+  title: string;
+  moment: Date;
+  weatherId: number;
+  moodId: number;
+  content: string;
+  picture?: string[];
+}

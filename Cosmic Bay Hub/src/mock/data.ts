@@ -242,3 +242,19 @@ export const mkgallery = Mock.mock({
     }
   ]
 })
+
+//日记数据
+export const mkdiary = Mock.mock({
+  "count": 64,
+  "list|64": [
+    {
+      "id|+1": 0,
+      "title": "@ctitle(4,12)",
+      "moment": "@datetime()",
+      "weatherId|0-7": 0,
+      "moodId|0-7": 0,
+      "content": "@cparagraph(2,10)",
+      "picture|0-1": photoarr,
+    }
+  ]
+})
