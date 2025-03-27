@@ -57,6 +57,7 @@ declare module 'vue' {
     YkCheckbox: typeof import('@yike-design/ui')['YkCheckbox']
     YkDrawer: typeof import('@yike-design/ui')['YkDrawer']
     YkImage: typeof import('@yike-design/ui')['YkImage']
+    YkImagePreviewGroup: typeof import('@yike-design/ui')['YkImagePreviewGroup']
     YkInput: typeof import('@yike-design/ui')['YkInput']
     YkInputSearch: typeof import('@yike-design/ui')['YkInputSearch']
     YkModal: typeof import('@yike-design/ui')['YkModal']

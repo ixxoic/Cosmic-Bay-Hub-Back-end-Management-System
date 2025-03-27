@@ -1,7 +1,7 @@
 <template>
   <div class="diary">
-    <yk-space dir="vertical" size="xl" style="width: 100%;">
-      <diaryItem v-for="item in diaryList" :data="item" :key="item.id"></diaryItem>
+    <yk-space dir="vertical" size="xl" style="width: 100%; padding-bottom: 24px;">
+      <diaryItem v-for="item in diaryList" :data="item" :key="item.id" @delete="deleteDiary"></diaryItem>
     </yk-space>
     <div class="pagination">
       <yk-pagination :total="count" size="m" @change="changePage"></yk-pagination>

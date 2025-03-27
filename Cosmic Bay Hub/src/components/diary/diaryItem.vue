@@ -1,6 +1,6 @@
 <template>
   <div class="diary-item">
-    <yk-space>
+    <yk-space dir="vertical">
       <div class="diary-item_toptitle">
         <yk-space dir="vertical" :size="4">
           <p class="diary-item_title">
@@ -13,6 +13,10 @@
           @confirm="deleteDiary()">
           <IconDeleteOutline class="diary-item_delete"/>
         </yk-popconfirm>
+      </div>
+      <yk-text>{{ props.data?.content }}</yk-text>
+      <div class="images">
+        <yk-image-preview-group :src-list="pictures" width="80" height="80" fit="cover"></yk-image-preview-group>
       </div>
     </yk-space>
   </div>
@@ -33,6 +37,19 @@ const props = withDefaults(defineProps<diaryItemProps>(), {
 })
 
 const emits = defineEmits(["delete"]);
+
+//拼接图片地址
+const pictures = computed(() => {
+  if (props.data?.picture) {
+    //深拷贝
+    let arr = JSON.parse(JSON.stringify(props.data.picture))
+    for (let i = 0; i < arr.length; i++){
+      arr[i] = './src/assets/images/' + arr[i]
+    }
+    return arr
+  }
+  return undefined
+})
 
 
 //删除日记
@@ -85,5 +102,13 @@ const deleteDiary = () => {
       }
     }
 
+  }
+</style>
+<style leng="less">
+  .images {
+
+    .yk-space {
+      gap: 8px;
+    }
   }
 </style>
