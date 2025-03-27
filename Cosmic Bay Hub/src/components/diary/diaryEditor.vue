@@ -3,17 +3,30 @@
     <div class="diary-editor_header">
       <div class="diary-editor_top">
         <input type="text" class="diary-editor_title" placeholder="请输入标题" v-model="diaryForm.title">
-        <yk-popover placement="bottomRight" title="选择天气">
-          <template #content>
-            <yk-space wrap :size="[32,20]" style="padding: 16px 0 16px 14px;">
-              <div class="diary-editor_weather" v-for="item in weathers" 
-                :class="{selected: diaryForm.weatherId == item.id}" @click="selectWeather(item.id)">
-                <img :src="'./src/assets/' + item.icon">
-              </div>
-            </yk-space>
-          </template>
-          <img :src="'./src/assets/' + weathers[diaryForm.weatherId].icon">
-        </yk-popover>
+        <div class="diary-editor_top-icons">
+          <yk-popover placement="bottomRight" title="选择天气">
+            <template #content>
+              <yk-space wrap :size="[32,20]" style="padding: 16px 0 16px 14px;">
+                <div class="diary-editor_weather" v-for="item in weathers" 
+                  :class="{selected: diaryForm.weatherId == item.id}" @click="selectWeather(item.id)">
+                  <img :src="'./src/assets/' + item.icon">
+                </div>
+              </yk-space>
+            </template>
+            <img :src="'./src/assets/' + weathers[diaryForm.weatherId].icon">
+          </yk-popover>
+          <yk-popover placement="bottomRight" title="选择心情" style="margin-left: 22px;">
+            <template #content>
+              <yk-space wrap :size="[32,20]" style="padding: 16px 0 16px 14px;">
+                <div class="diary-editor_mood" v-for="item in moods" 
+                  :class="{selected: diaryForm.moodId == item.id}" @click="selectMood(item.id)">
+                  <img :src="'./src/assets/' + item.icon">
+                </div>
+              </yk-space>
+            </template>
+            <img :src="'./src/assets/' + moods[diaryForm.moodId].icon">
+          </yk-popover>
+        </div>
       </div>
       <yk-text-area v-model="diaryForm.content" :max-length="1600" placeholder="请输入..."
         :auto-size="{minRows: 30, maxRows: 30}"></yk-text-area>
@@ -33,16 +46,17 @@
 <script setup lang="ts" name="diaryEditor">
 import { ref } from 'vue';
 import { weathers } from '../../utils/weather';
+import { moods } from '../../utils/weather';
 
 type DiaryForm = {
   title?: string
   weatherId: number
-  moodId?: number
+  moodId: number
   content?: string
   picture?: string[] 
 }
 
-const diaryForm = ref<DiaryForm>({ weatherId: 0 })
+const diaryForm = ref<DiaryForm>({ weatherId: 0, moodId: 0 })
 
 //图片上传的后端地址
 const uploadUrl = 'https://www.huohuo90.com:3005/upload'
@@ -50,6 +64,11 @@ const uploadUrl = 'https://www.huohuo90.com:3005/upload'
 //选择天气
 const selectWeather = (id: number) => {
   diaryForm.value.weatherId = id;
+}
+
+//选择表情
+const selectMood = (id: number) => {
+  diaryForm.value.moodId = id;
 }
 
 </script>
@@ -68,6 +87,10 @@ const selectWeather = (id: number) => {
       display: flex;
       justify-content: space-between;
       align-items: center;
+
+      &-icons {
+        display: flex;
+      }
     }
 
     &_title {
