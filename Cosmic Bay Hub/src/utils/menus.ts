@@ -52,7 +52,7 @@ export const overLink = [
     bgColor: 'linear-gradient(180deg, #FFE4B580 0%, #FFE4B5 10%)',
   },
   {
-    path: 'editdiary',
+    path: 'diary',
     name: '随笔随记',
     toal: 0,
     bgColor: 'linear-gradient(180deg, #FFB6C180 0%, #FFB6C1 10%)',

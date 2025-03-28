@@ -15,6 +15,7 @@ declare module 'vue' {
     Diary: typeof import('./src/components/diary/diary.vue')['default']
     DiaryEditor: typeof import('./src/components/diary/diaryEditor.vue')['default']
     DiaryItem: typeof import('./src/components/diary/diaryItem.vue')['default']
+    EditGallery: typeof import('./src/components/gallery/editGallery.vue')['default']
     Files: typeof import('./src/components/files/files.vue')['default']
     Files_pro: typeof import('./src/components/files/files_pro.vue')['default']
     FilesItem: typeof import('./src/components/files/filesItem.vue')['default']

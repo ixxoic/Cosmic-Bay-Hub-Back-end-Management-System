@@ -258,3 +258,13 @@ export const mkdiary = Mock.mock({
     }
   ]
 })
+
+//图片列表
+export const mkphotos = Mock.mock({
+  "data|4": [
+    {
+      "id|+1": 0,
+      "url|1": photos,
+    }
+  ]
+})

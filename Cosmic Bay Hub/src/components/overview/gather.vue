@@ -5,7 +5,7 @@
         <yk-text type="secondary">{{ items.name }}</yk-text>
         <yk-title :level="2" style="margin: 0;">{{ items.total }}</yk-title>
       </yk-space>
-      <yk-button v-if="index>0" size="xl" type="secondary" shape="square">
+      <yk-button v-if="index>0" size="xl" type="secondary" shape="square" @click="goEditPage(items.path)">
         <IconPlusOutline />
       </yk-button>
     </div>
@@ -17,6 +17,9 @@ import { ref, onMounted } from 'vue';
 //要特别注意引入的顺序
 import { overLink } from '../../utils/menus';
 import { overview } from '../../mock/data';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const gathers = ref(overLink);
 
@@ -27,6 +30,11 @@ const drawGatherData = () => {
   gathers.value[1].total = data.article;
   gathers.value[2].total = data.gallery;
   gathers.value[3].total = data.diary;
+}
+
+//跳转到新建页面
+const goEditPage = (n: string) => {
+  router.push(n);
 }
 
 onMounted(() => {
