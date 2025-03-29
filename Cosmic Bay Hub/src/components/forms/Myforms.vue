@@ -19,12 +19,12 @@
           </yk-text>
         </yk-space>
       </yk-space>
-      <div :class="{ introduce: props.subset == 0 }">
+      <div :class="{ introduce: props.classify == 0 }">
         <yk-text-area v-model="formData.introduce" :max-length="800" placeholder="请输入简介" :auto-size="raws" >
         </yk-text-area>
       </div>
     </yk-space>
-    <div class="form_cover" v-if="props.subset == 0">
+    <div class="form_cover" v-if="props.classify == 0">
       <yk-upload :upload-url="uploadUrl" :file-list="fileUrl" accept="image/*" :limit="1" desc="封面800x600"></yk-upload>
     </div>
     <yk-modal v-model="visible" title="选择标签" size="s" :show-footer="false">
@@ -45,17 +45,20 @@
   </div>
 </template>
 
-<script setup lang="ts" name="forms">
-import { ref,onMounted,computed } from 'vue';
+<script setup lang="ts" name="Myforms">
+import { ref,onMounted,computed,watch } from 'vue';
 import { subset, mklabel } from '../../mock/data';
 import type { LabelData } from '../../utils/interface';
 
 const props = defineProps({
-  subset: {
+  classify: {
     default: 0, //0是文章，1是图库
     type: Number
   }
 })
+
+//发送数据
+const emits = defineEmits(['formData'])
 
 const formData = ref<any>({
   title: "",
@@ -63,11 +66,12 @@ const formData = ref<any>({
   label: [],
   introduce: '',
   cover: '',
+  classify: props.classify,
 })
 
 //简介行数
 const raws = computed(() => {
-  if (props.subset == 1) {
+  if (props.classify == 1) {
     return {
       minRows: 24,
       maxRows: 30,
@@ -150,6 +154,10 @@ const deleteLabel = (e: string | number) => {
 //封面
 const uploadUrl = ""
 const fileUrl = ref([])
+
+watch(formData.value, (e) => {
+  emits('formData', e);
+})
 
 onMounted(() => {
   getSubset();

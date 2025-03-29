@@ -80,3 +80,23 @@ export const momentl = (date: string | number | Date) => {
     return time;
   }
 };
+
+//小时分钟秒
+export const time = (date: string | number | Date) => {
+  var d = new Date(date);
+  var h: string = (d.getHours()).toString();
+  var m: string = (d.getMinutes()).toString();
+  var s: string = (d.getSeconds()).toString();
+  if (parseInt(h) < 10) {
+    h = '0' + h;
+  }
+  if (parseInt(m) < 10) {
+    m = '0' + m;
+  }
+  if (parseInt(s) < 10) {
+    s = '0' + s;
+  }
+
+  var moment = h + ':' + m + ':' + s;
+  return moment;
+}

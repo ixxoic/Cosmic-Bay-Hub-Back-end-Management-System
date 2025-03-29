@@ -34,6 +34,10 @@ const routes = [
   {
     path: '/editgallery',
     component: () => import('../views/EditGalleryView.vue'),
+  },
+  {
+    path: '/editarticle',
+    component: () => import('../views/EditArticleView.vue'),
   }
 ]
 
