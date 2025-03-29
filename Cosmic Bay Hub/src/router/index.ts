@@ -38,6 +38,14 @@ const routes = [
   {
     path: '/editarticle',
     component: () => import('../views/EditArticleView.vue'),
+  },
+  {
+    path: '/login',
+    component: () => import('../views/Login.vue'),
+  },
+  {
+    path: '/register',
+    component: () => import('../views/Register.vue'),
   }
 ]
 
