@@ -8,14 +8,17 @@
       </yk-space>
     </div>
     <yk-space style="width: 100%;">
-      <edit-gallery></edit-gallery>
-      <div class="edit-form"></div>
+      <!-- <edit-gallery></edit-gallery> -->
+      <div class="edit-form">
+        <forms style="width: 800px;"></forms>
+      </div>
     </yk-space>
   </div>
 </template>
 
 <script setup lang="ts" name="EditGalleryView">
-import editGallery from '../components/gallery/editGallery.vue';
+// import editGallery from '../components/gallery/editGallery.vue';
+import forms from '../components/forms/forms.vue';
 
 </script>
 
@@ -43,8 +46,11 @@ import editGallery from '../components/gallery/editGallery.vue';
     background: @bg-color-l;
     border-radius: @radius-m;
     height: 400px;
-    width: 440px;
+    width: 100%;
     flex: none;
+    display: flex;
+    padding: 24px 0;
+    justify-content: center;
   }
 }
 </style>
