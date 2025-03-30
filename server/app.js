@@ -2,6 +2,7 @@ const express = require('express')
 const app = express()
 const config = require('./config/default')
 const cors = require('cors');
+const db = require('./models/db')
 
 //引入静态文件
 app.use(express.static(__dirname + '/public'))
