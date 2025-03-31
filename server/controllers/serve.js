@@ -30,10 +30,10 @@ exports.insertUser = async (req, res) => {
 }
 
 //管理员登录
-exports.signin = async (req, res) => {
+exports.login = async (req, res) => {
   let data = req.body;
   //管理员登录
-  await dbModel.signin(data.name).then((result) => {
+  await dbModel.login(data.name).then((result) => {
     if (result.length > 0 && data.psw == result[0].password) {
       let token = jwt.generateToken(data.name)
       //进行数据的拼接，result数组中包含id name psw，打包返回给前端
@@ -46,5 +46,36 @@ exports.signin = async (req, res) => {
         data: message,
       })
     }
+  })
+}
+
+//获取评论
+exports.getComment = async (req, res) => {
+  let data = req.body;
+  let count = -1;
+  await dbModel.getCommentPage(data.pageSize, data.nowPage).then(async (result) => {
+    //如果需要查询评论总数
+    if (data.count) {
+      let c = await dbModel.commentCount()
+      count = c[0].count;
+    }
+    if (result.length > 0) {
+      //已经拿到某一条评论，但是每一条需要我们用异步去处理一下，获取我们每一条数据对应的文章是什么
+      for (let i = 0; i < result.length; i++) {
+        let articleTitle = await dbModel.getCommentArticleTitle(result[0].article_id)   //当时建表的时候字段是这样写的
+        //拼接数据
+        result[i].article = {
+          id: result[i].article_id,
+          title: articleTitle[0].title
+        }
+      }
+    }
+    res.send({
+      code: 200,
+      data: {
+        count,
+        result
+      }
+    })
   })
 }

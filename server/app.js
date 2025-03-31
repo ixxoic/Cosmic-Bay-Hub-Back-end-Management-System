@@ -3,6 +3,7 @@ const app = express()
 const config = require('./config/default')
 const cors = require('cors');
 const db = require('./models/db')
+const jwt = require('./utils/jwt')
 
 //引入静态文件
 app.use(express.static(__dirname + '/public'))
@@ -20,6 +21,26 @@ app.use(cors(corsOptions));
 
 //解析前端数据
 app.use(express.json()) //解析为request.body
+
+
+//token处理
+app.use(async (req, res, next) => {
+  if (typeof (req.body.token) !== 'undefined') {
+    let token = req.body.token;
+    try {
+      //调用verifyToken函数验证token，由于它返回Promise，使用await等待结果
+      let result = await jwt.verifyToken(token);
+      //如果验证通过了就直接next(),继续后续请求处理流程
+      next();
+    } catch (err) {
+      //验证未通过就给前端发送数据
+      res.send({ code: 300 });
+    }
+  } else {
+    // 如果前端拿到的数据没有token就跳过此操作，因为如果是用户注册登录的话是还没有token的
+    next();
+  }
+})
 
 //引入路由
 require('./routes/index')(app);

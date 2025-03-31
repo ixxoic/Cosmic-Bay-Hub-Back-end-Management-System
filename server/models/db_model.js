@@ -16,7 +16,25 @@ exports.insertUser = (value) => {
 }
 
 //管理员登录
-exports.signin = (name) => {
+exports.login = (name) => {
   let _sql = `select * from users where name = "${name}";`
+  return db.query2(_sql)
+}
+
+//获取评论
+exports.getCommentPage = (pageSize, nowPage) => {
+  let _sql = `select * from comment order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
+  return db.query2(_sql)
+}
+
+//查询评论总数
+exports.commentCount = () => {
+  let _sql = `select count(*) as count from comment;`
+  return db.query2(_sql)
+}
+
+//获取评论对应的文章名称
+exports.getCommentArticleTitle = (id) => {
+  let _sql = `select title from article where id="${id}";`
   return db.query2(_sql)
 }
