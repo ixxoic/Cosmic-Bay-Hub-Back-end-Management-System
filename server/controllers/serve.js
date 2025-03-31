@@ -79,3 +79,221 @@ exports.getComment = async (req, res) => {
     })
   })
 }
+
+//获取私信
+exports.getMessage = async (req, res) => {
+  let data = req.body;
+  let count = -1;
+  await dbModel.getMessagePage(data.pageSize, data.nowPage).then(async (result) => {
+    if (data.count) {
+      let c = await dbModel.messageCount()
+      count = c[0].count;
+    }
+    if (result, length > 0) {
+      //将私信变为已读
+      for (let i = 0; i < result.length; i++) {
+        await dbModel.messageIsread(result[i].id)
+      }
+    }
+    res.send({
+      code: 200,
+      data: {
+        count,
+        result
+      }
+    })
+  })
+}
+
+//获取文章
+exports.getArticle = async (req, res) => {
+  let data = req.body;
+  let count = -1;
+  await dbModel.getArticlePage(data.pageSize, data.nowPage, data.state, data.subsetId, data.serchTerm, data.classify).then(async (result) => {
+    if (data.count) {
+      let c = await dbModel.articleCount()
+      count = c[0].count;
+    }
+    res.send({
+      code: 200,
+      data: {
+        count,
+        result
+      }
+    })
+  })
+}
+
+//修改文章发布状态
+exports.changeArticleState = async (req, res) => {
+  let data = req.body;
+  await dbModel.changeArticleState(data.articleId, data.state).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//文章删除
+exports.deleteArticle = async (req, res) => {
+  let data = req.body;
+  await dbModel.deleteArticle(data.articleId).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//文章不同状态条数
+exports.articleStateCount = async (req, res) => {
+  let unpublish = await dbModel.articleCount(0, -1, "", 0)
+  let publish = await dbModel.articleCount(0, -1, "", 0)
+  //拼接数据
+  let message = [
+    {
+      id: 0,
+      value: unpublish[0].count,
+    },
+    {
+      id: 1,
+      value: publish[0].count,
+    }
+  ]
+  res.send({
+    code: 200,
+    data: message,
+  })
+}
+
+//获取分组
+exports.subset = async (req, res) => {
+  let data = req.body
+  await dbModel.getSubset(data.classify).then(async (result) => {
+    if (data.classify == 0 | data.classify == 1) {  //0文章1图片
+      //因为当时建表的时候是将他们合在一起了，用了classify来做区分
+      let count = await dbModel.articleCount(-1, -1, "", classify) //参数分别是state subsetId serchTerm classify
+      //这里第一个参数置为-1是因为我们想获取到全部的分组，具体可以到db_Model去看
+      let list = []
+      if (result.length > 0) {
+        for (let i = 0; i < result.length; i++) {
+          let value = await dbModel.articleCount(-1, result[i].id, "", classify);
+          list[i] = {
+            id: result[i].id,
+            value: value[0].count,  //数据总数
+            name: result[i].subset_name,
+          }
+        }
+      }
+      res.send({
+        code: 200,
+        data: { count: count[0].count, list }
+      })
+    } else if (data.classify == 2) {  //2表示文件
+      let count = await dbModel.fileCount(-1)
+      let list = []
+      if (result.length > 0) {
+        for (let i = 0; i < result.length; i++) {
+          let value = await dbModel.fileCount(result[i].id);
+          list[i] = {
+            id: result[i].id,
+            value: value[0].count,
+            name: result[i].subset_name,
+          }
+        }
+      }
+      res.send({
+        code: 200,
+        data: { count: count[0].count, list }
+      })
+    }
+  })
+}
+
+//新建分组
+exports.addSubset = async (req, res) => {
+  let data = req.body;
+  await dbModel.addSubset(data.value).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//修改分组名称
+exports.updateSubset = async (req, res) => {
+  let data = req.body;
+  await dbModel.updateSubset(data.subsetId, data.subsetName).then(() => {
+    res.send({
+      code: 200
+    })
+  })
+}
+
+//删除分组
+exports.deleteSubset = async (req, res) => {
+  let data = req.body;
+  await dbModel.deleteSubset(data.subsetId).then(() => {
+    res.send({
+      code: 200
+    })
+  })
+}
+
+//查询获取标签
+exports.getLabel = async (req, res) => {
+  await dbModel.getLabel().then((result) => {
+    res.send({
+      code: 200,
+      data: result,
+    })
+  })
+}
+
+//新增标签
+exports.addLabel = async (req, res) => {
+  let data = req.body;
+  await dbModel.addLabel(data.value).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//删除标签
+exports.deleteLabel = async (req, res) => {
+  let data = req.body;
+  await dbModel.deleteLabel(data.labelId).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//获取文件
+exports.getFile = async (req, res) => {
+  let data = req.body;
+  let count = -1;
+  await dbModel.getFilePage(data.pageSize, data.nowPage, data.subsetId).then(async (result) => {
+    if (data.count) {
+      let c = await dbModel.fileCount(data.subsetId)
+      count = c[0].count;
+    }
+    res.send({
+      code: 200,
+      data: {
+        count,
+        result,
+      }
+    })
+  })
+}
+
+//移动文件
+exports.removeFile = async (req, res) => {
+  let data = req.body;
+  await dbModel.removeFile(data.fileId, data.subsetId).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
