@@ -82,6 +82,28 @@ module.exports = function (app) {
     }
   })
 
+  //获取总的图库收藏数
+  app.post('/getCollectCount', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.getCollectCount(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
+  //修改图库收藏状态
+  app.post('/updateCollect', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.updateCollect(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
   //查找获取分组
   app.post('/subset', (req, res) => {
     if (typeof (req.body.token) != undefined) {
@@ -170,6 +192,28 @@ module.exports = function (app) {
     }
   })
 
+  //新建文件
+  app.post('/uploadFile', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.uploadFile(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
+  //删除文件
+  app.post('/deleteFile', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.deleteFile(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
   //移动文件
   app.post('/removeFile', (req, res) => {
     if (typeof (req.body.token) != undefined) {
@@ -181,6 +225,82 @@ module.exports = function (app) {
     }
   })
 
+  //获取日记
+  app.post('/diary', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.getDiary(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
+  //新建日记
+  app.post('/createDiary', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.createDiary(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
+  //删除日记
+  app.post('/deleteDiary', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.deleteDiary(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
+  //新建文章/图库
+  app.post('/createArticle', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.createArticle(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
+  //获取文章/图库用于修改
+  app.post('/gainArticle', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.gainArticle(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
+  //修改文章/图库
+  app.post('/updateArticle', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.updateArticle(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
+
+  //获取总览数据
+  app.post('/overview', (req, res) => {
+    if (typeof (req.body.token) != undefined) {
+      serve.overview(req, res)
+    } else {
+      res.send({
+        code: 300
+      })
+    }
+  })
 
 
 }

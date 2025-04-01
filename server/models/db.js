@@ -109,6 +109,7 @@ let article =
     views INT DEFAULT 0 COMMENT '查看次数',
     state INT DEFAULT 0 COMMENT '文章状态',
     moment TIMESTAMP NOT NULL COMMENT '时间',
+    isCollect INT NOT NULL COMMENT '0未收藏，1已收藏',
     PRIMARY KEY (id)
   );`
 
@@ -137,6 +138,17 @@ let comment =
     isread INT DEFAULT 0 COMMENT '是否已读',
     PRIMARY KEY (id)
   );`
+
+//图库收藏 这个是记录单条收藏的信息的 暂时没什么用
+let collect =
+  `create table if not exists collect(
+    id INT NOT NULL AUTO_INCREMENT,
+    user_id VARCHAR(100) NOT NULL COMMENT '用户',
+    user_type INT NOT NULL COMMENT '用户类型',
+    article_id INT NOT NULL COMMENT '所属文章',
+    moment TIMESTAMP NOT NULL COMMENT '时间',
+    PRIMARY KEY (id)
+);`;
 
 //标签（label）
 let label =
@@ -208,6 +220,7 @@ async function create() {
   createTable(article);
   createTable(praise);
   createTable(comment);
+  createTable(collect);
   createTable(label);
   createTable(diary);
   createTable(weather);

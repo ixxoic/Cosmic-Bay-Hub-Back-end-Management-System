@@ -29,8 +29,13 @@ exports.getCommentPage = (pageSize, nowPage) => {
 }
 
 //查询评论总数
-exports.commentCount = () => {
-  let _sql = `select count(*) as count from comment;`
+exports.commentCount = (id) => {
+  let _sql;
+  if (id == -1) {
+    _sql = `select count(*) as count from comment;` //获取总的评论数量
+  } else {
+    _sql = `select count(*) as count from comment where article_id="${id}";` //查询这篇文章总的点赞数
+  }
   return db.query2(_sql)
 }
 
@@ -104,6 +109,45 @@ exports.changeArticleState = (id, state) => {
   let _sql = `update article set state="${state}" where id="${id}";`
   return db.query2(_sql)
 }
+
+//新建文章点赞
+exports.praiseArticle = (value) => {
+  let _sql = "insert into praise set ?;"
+  return db.query2(_sql, value)
+}
+
+//获取文章点赞数
+exports.getPraiseCount = (id, userId) => {
+  let _sql;
+  if (userId == -1) {
+    _sql = `select count(*) as count from praise where article_id="${id}";` //查询这篇文章总的点赞数
+  } else {
+    _sql = `select count(*) as count from praise where article_id="${id}" and user_id="${userId}";`   //查询这个用户是否给该文章点赞了
+    //这关乎到取消点赞的问题
+  }
+  return db.query2(_sql)
+}
+
+//获取总的图库收藏数
+exports.getCollectCount = () => {
+  let _sql = `select count(*) as count from article where classify=1 and isCollect=1;`
+  return db.query2(_sql)
+}
+
+//查询该图库是否被收藏
+exports.isCollected = (id) => {
+  let _sql = `select count(*) as count from article where id="${id}" and classify=1;`
+  return db.query2(_sql)
+}
+
+//修改图库收藏状态
+exports.updateCollect = (id, value) => {
+  let _sql = `update article set isCollect="${value}" where id="${id}" and classify=1;`
+  return db.query2(_sql)
+}
+
+//获取文章评论数
+//合并在commentCount里面了
 
 //文章删除
 exports.deleteArticle = (id) => {
@@ -179,7 +223,79 @@ exports.getFilePage = (pageSize, nowPage, subsetId) => {
   return db.query2(sql)
 }
 
+//新建文件
+exports.uploadFile = (value) => {
+  let _sql = `insert into file set ?;`
+  return db.query2(_sql, value)
+}
+
+//删除文件
+exports.deleteFile = (id) => {
+  let _sql;
+  if (typeof id == 'number') {
+    //单张删除
+    _sql = `delete from file where id="${id}";`
+  } else {
+    //批量删除
+    _sql = `delete from file where id in ("${id}");`
+  }
+
+  return db.query2(_sql)
+}
+
 //移动文件(其实就是修改文件的分组)
 exports.removeFile = (id, subsetId) => {
   let _sql = `update file set subset_id="${subsetId}" where id="${id}";`
+}
+
+//获取日记
+exports.getDiaryPage = (pageSize, nowPage, serchTerm) => {
+  let sql;
+  if (serchTerm) {
+    sql = `select * from diary where concat(title, content) like "%${serchTerm}%" order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
+  } else {
+    sql = `select * from diary order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
+  }
+  return db.query2(sql)
+}
+
+//查询日记总数
+exports.diaryCount = (serchTerm) => {
+  let sql;
+  if (serchTerm) {
+    sql = `select count(*) as count from diary where concat(title, content) like "%${serchTerm}%";`
+  } else {
+    sql = `select count(*) as count from diary;`
+  }
+  return db.query2(sql)
+}
+
+//新建日记
+exports.createDiary = (value) => {
+  let _sql = `insert into diary set ?;`
+  return db.query2(_sql, value)
+}
+
+//日记的删除
+exports.deleteDiary = (id) => {
+  let _sql = `delete from diary where id="${id}";`
+  return db.query2(_sql)
+}
+
+//新建文章/图库
+exports.createArticle = (value) => {
+  let _sql = `insert into article set ?;`
+  return db.query2(_sql, value)
+}
+
+//获取文章/图库用于修改
+exports.gainArticle = (id) => {
+  let _sql = `select * from article where id="${id}";`
+  return db.query2(_sql)
+}
+
+//修改文章/图库
+exports.updateArticle = (id, value) => {
+  let _sql = `update article set ? where id="${id}";`
+  return db.query2(_sql, value)
 }

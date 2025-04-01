@@ -44,6 +44,8 @@ app.use(async (req, res, next) => {
 
 //引入路由
 require('./routes/index')(app);
+//引入Multer
+require('./routes/file')(app);
 
 app.listen(config.port, () => {
   console.log(`Example app listening on port ${config.port}`)

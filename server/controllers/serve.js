@@ -1,5 +1,6 @@
 const dbModel = require('../models/db_model')
 const jwt = require('../utils/jwt')
+const mkdir = require('../utils/mkdir')
 
 //是否注册
 exports.isRegister = async (req, res) => {
@@ -56,7 +57,7 @@ exports.getComment = async (req, res) => {
   await dbModel.getCommentPage(data.pageSize, data.nowPage).then(async (result) => {
     //如果需要查询评论总数
     if (data.count) {
-      let c = await dbModel.commentCount()
+      let c = await dbModel.commentCount(-1)
       count = c[0].count;
     }
     if (result.length > 0) {
@@ -105,14 +106,27 @@ exports.getMessage = async (req, res) => {
   })
 }
 
-//获取文章
+//获取文章/图库
 exports.getArticle = async (req, res) => {
   let data = req.body;
   let count = -1;
   await dbModel.getArticlePage(data.pageSize, data.nowPage, data.state, data.subsetId, data.serchTerm, data.classify).then(async (result) => {
     if (data.count) {
-      let c = await dbModel.articleCount()
+      let c = await dbModel.articleCount(data.state, data.subsetId, data.serchTerm, data.classify)
       count = c[0].count;
+    }
+    if (result.length > 0) {
+      for (let i = 0; i < result.length; i++) {
+        let praise = await dbModel.getPraiseCount(result[i].id, -1) //获取文章的点赞数
+        let comment = await dbModel.getCommentCount(result[i].id) //获取文章的评论数
+        let isCollect = await dbModel.isCollected(result[i].id)   //查询图库是否被收藏
+        result[i].praise = praise[0].count;
+        result[i].comment = comment[0].count;
+        result[i].isCollect = isCollect[0].count;
+        if (result[i].label) {
+          result[i].label = result[i].label.split(",")
+        }
+      }
     }
     res.send({
       code: 200,
@@ -133,6 +147,8 @@ exports.changeArticleState = async (req, res) => {
     })
   })
 }
+
+
 
 //文章删除
 exports.deleteArticle = async (req, res) => {
@@ -162,6 +178,25 @@ exports.articleStateCount = async (req, res) => {
   res.send({
     code: 200,
     data: message,
+  })
+}
+
+//获取总的图库收藏数
+exports.getCollectCount = async (req, res) => {
+  await dbModel.getCollectCount().then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//修改图库收藏状态
+exports.updateCollect = async (req, res) => {
+  let data = req.body;
+  await dbModel.updateCollect(data.id, data.value).then(() => {
+    res.send({
+      code: 200,
+    })
   })
 }
 
@@ -288,6 +323,32 @@ exports.getFile = async (req, res) => {
   })
 }
 
+//新建文件
+exports.uploadFile = async (data, res) => {
+  await dbModel.uploadFile(data).then((result) => {
+    //传回给前端
+    let value = {
+      ...data,
+      ...{ id: result.insertId }
+    }
+    res.send({
+      code: 200,
+      data: value
+    })
+  })
+}
+//删除文件
+exports.deleteFile = async (req, res) => {
+  let data = req.body;
+  await dbModel.deleteFile(data.filesId).then(async () => {
+    //处理文件真实的删除
+    mkdir.delFiles(data.fileUrl)
+    res.send({
+      code: 200,
+    })
+  })
+}
+
 //移动文件
 exports.removeFile = async (req, res) => {
   let data = req.body;
@@ -295,5 +356,108 @@ exports.removeFile = async (req, res) => {
     res.send({
       code: 200,
     })
+  })
+}
+
+//获取日记
+exports.getDiary = async (req, res) => {
+  let data = req.body;
+  let count = -1;
+  await dbModel.getDiaryPage(data.pageSize, data.nowPage, data.serchTerm).then(async (result) => {
+    if (data.count) {
+      let c = await dbModel.diaryCount(data.serchTerm)
+      count = c[0].count;
+    }
+    if (result.length > 0) {
+      for (let i = 0; i < result.length; i++) {
+        if (result[i].picture) {
+          result[i].picture = result[i].picture.split(",")
+        }
+      }
+    }
+    res.send({
+      code: 200,
+      data: {
+        count,
+        result
+      }
+    })
+  })
+}
+
+//新建日记
+exports.createDiary = async (req, res) => {
+  let data = req.body;
+  await dbModel.createDiary(data.value).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//删除日记
+exports.deleteDiary = async (req, res) => {
+  let data = req.body;
+  await dbModel.deleteDiary(data.diaryId).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//新建文章/图库
+exports.createArticle = async (req, res) => {
+  let data = req.body;
+  await dbModel.createArticle(data.diaryId).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//获取文章/图库用于修改
+exports.gainArticle = async (req, res) => {
+  let data = req.body;
+  await dbModel.gainArticle(data.articleId).then((result) => {
+    res.send({
+      code: 200,
+      data: result,
+    })
+  })
+}
+
+//修改文章/图库
+exports.updateArticle = async (req, res) => {
+  let data = req.body;
+  await dbModel.updateArticle(data.articleId, data.value).then((result) => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//获取数据总览
+exports.overview = async (req, res) => {
+  let article = await dbModel.articleCount(-1, -1, "", 0);
+  let gallery = await dbModel.articleCount(-1, -1, "", 1);
+  let diary = await dbModel.diaryCount('');
+  let file = mkdir.getFilesSize('public/files');
+  let room = 0;
+  //单位换算
+  if (file < 1024 * 1024) {
+    room = Math.round(file / 1024 * 1000) / 1000 + 'KB'
+  } else {
+    room = Math.round(file / 1024 / 1024 * 1000) / 1000 + 'MB'
+  }
+  //封装数据
+  let data = {
+    article: article[0].count,
+    gallery: gallery[0].count,
+    diary: diary[0].count,
+    file: room
+  }
+  res.send({
+    code: 200,
+    data: data,
   })
 }
