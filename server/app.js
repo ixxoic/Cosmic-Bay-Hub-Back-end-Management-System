@@ -10,14 +10,15 @@ app.use(express.static(__dirname + '/public'))
 
 //处理跨域
 // 详细配置cors
-const corsOptions = {
-  origin: 'http://localhost:5174/overview',
-  // 允许的来源域名，可替换为实际前端域名，若要允许多个，可写成数组形式['http://example1.com', 'http://example2.com']
-  credentials: true, // 是否允许携带凭证（如cookie等）
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // 允许的请求方法
-  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept'], // 允许的请求头
-};
-app.use(cors(corsOptions));
+// const corsOptions = {
+//   origin: 'http://localhost:5174/overview',
+//   // 允许的来源域名，可替换为实际前端域名，若要允许多个，可写成数组形式['http://example1.com', 'http://example2.com']
+//   credentials: true, // 是否允许携带凭证（如cookie等）
+//   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // 允许的请求方法
+//   allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept'], // 允许的请求头
+// };
+// app.use(cors(corsOptions));
+app.use(cors());
 
 //解析前端数据
 app.use(express.json()) //解析为request.body

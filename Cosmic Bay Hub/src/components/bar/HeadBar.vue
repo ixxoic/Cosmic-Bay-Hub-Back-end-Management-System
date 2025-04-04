@@ -19,13 +19,17 @@
 </template>
 
 <script setup lang="ts" name="HeadBar">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { message } from '../reply/index';
+import { isRegisterApi } from '../../api';
+import { useCode } from '../../hooks/code';
 
 const active = ref<boolean>(false)
 
 const router = useRouter();
+
+const { tackleCode } = useCode();
 
 //返回总览
 const backHome = () => {
@@ -36,6 +40,21 @@ const backHome = () => {
 const changeMessage = (e: boolean) => {
   active.value = e
 }
+
+//是否有注册
+const isRegister = () => {
+  let data = {};
+  isRegisterApi(data).then((result: any) => {
+    // console.log(result)
+    if (tackleCode(result.code)) {
+      //已注册
+    }
+  })
+}
+
+onMounted(() => {
+  isRegister();
+})
 </script>
 
 <style lang="less" scoped>

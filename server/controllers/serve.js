@@ -2,21 +2,40 @@ const dbModel = require('../models/db_model')
 const jwt = require('../utils/jwt')
 const mkdir = require('../utils/mkdir')
 
-//是否注册
+// 是否注册
+// exports.isRegister = async (req, res) => {
+//   //查询数据库是否有注册用户
+//   await dbModel.isRegister().then((result) => {
+//     let code = 401;
+//     if (result[0].count > 0) {
+//       //已注册
+//       code = 200;
+//     }
+//     //将数据返回给前端
+//     res.send({
+//       code,
+//     })
+//   })
+// }
+
 exports.isRegister = async (req, res) => {
-  //查询数据库是否有注册用户
-  await dbModel.isRegister().then((result) => {
-    let code = 400;
+  try {
+    const result = await dbModel.isRegister();
+    let code = 401;
     if (result[0].count > 0) {
-      //已注册
       code = 200;
     }
-    //将数据返回给前端
     res.send({
-      code,
-    })
-  })
-}
+      code
+    });
+  } catch (error) {
+    console.error('查询失败:', error);
+    res.status(500).send({
+      code: 500,
+      message: '服务器内部错误'
+    });
+  }
+};
 
 //管理员注册
 exports.insertUser = async (req, res) => {

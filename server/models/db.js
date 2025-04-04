@@ -232,3 +232,5 @@ async function create() {
 connection.connect();
 
 create();
+
+exports.query2 = query2;

@@ -3,7 +3,7 @@ const { stat } = require('fs')
 const db = require('./db')
 
 //是否注册
-exports.isRegister = async (requestAnimationFrame, re) => {
+exports.isRegister = () => {
   //查询数据库是否有注册用户
   let _sql = `select count(*) as count from users;`
   return db.query2(_sql)

@@ -46,12 +46,24 @@ const routes = [
   {
     path: '/register',
     component: () => import('../views/Register.vue'),
-  }
+  },
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+//在路由请求之前
+router.beforeEach((to, from, next) => {
+  if (to.matched.length === 0) {
+    //地址错误发生跳转
+    from.name ? next({
+      name: from.name
+    }) : next('/')
+  } else {
+    next();
+  }
 })
 
 //导出路由

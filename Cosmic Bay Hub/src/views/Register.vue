@@ -15,7 +15,15 @@
 </template>
 
 <script setup lang="ts" name="Login">
-import { ref,getCurrentInstance } from 'vue';
+import { ref, getCurrentInstance } from 'vue';
+import { registerApi } from '../api';
+import { useCode } from '../hooks/code';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
+//code验证
+const { tackleCode } = useCode();
 
 const proxy: any = getCurrentInstance()?.proxy
 
@@ -30,7 +38,21 @@ const user = ref({
 //提交
 const submit = () => {
   if (user.value.name && user.value.psw && user.value.psw.length >= 6) {
-    console.log('ok')
+    // console.log('ok')
+    let data = {
+      name: user.value.name,
+      password: user.value.psw,
+      moment: new Date()
+    }
+    registerApi(data).then((res: any) => {
+      if (tackleCode(res.code)) {
+        //注册成功
+        console.log(data);
+        proxy.$message({ type: 'primary', message: '注册成功' })
+        //注册成功之后就跳转到登录页面
+        router.push('/login');
+      }
+    })
   } else {
     proxy.$message({type: 'warning', message: '输入不完整！'})
   }
