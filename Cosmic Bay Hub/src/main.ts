@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue'
 import '@yike-design/ui/es/index.less'
 //引入全局方法
@@ -16,6 +17,7 @@ const app = createApp(App)
 app.config.globalProperties.$notification = YkNotification
 app.config.globalProperties.$message = YkMessage
 const pinia = createPinia()
+pinia.use(piniaPluginPersistedstate)
 
 app
   .use(router)

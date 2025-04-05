@@ -24,8 +24,11 @@ import { useRouter } from 'vue-router';
 import { message } from '../reply/index';
 import { isRegisterApi } from '../../api';
 import { useCode } from '../../hooks/code';
+import { useUserStore } from '../../store/userStore';
 
 const active = ref<boolean>(false)
+
+const userStore = useUserStore();
 
 const router = useRouter();
 
@@ -48,9 +51,19 @@ const isRegister = () => {
     // console.log(result)
     if (tackleCode(result.code)) {
       //已注册
+      isLogin();
     }
   })
 }
+
+//是否登录
+//拦截有人直接跳入
+const isLogin = () => {
+  if (!userStore.token) {
+    router.push('/login')
+  }
+}
+
 
 onMounted(() => {
   isRegister();

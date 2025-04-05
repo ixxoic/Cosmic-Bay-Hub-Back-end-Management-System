@@ -58,12 +58,17 @@ exports.login = async (req, res) => {
       let token = jwt.generateToken(data.name)
       //进行数据的拼接，result数组中包含id name psw，打包返回给前端
       let message = {
-        ...result[0],
-        ...{ token: token }
+        id: result[0].id,
+        name: data.name,
+        token: token,
       }
       res.send({
         code: 200,
         data: message,
+      })
+    } else { //没有查到该用户或者密码错误
+      res.send({
+        code: 400,
       })
     }
   })
@@ -460,13 +465,13 @@ exports.overview = async (req, res) => {
   let article = await dbModel.articleCount(-1, -1, "", 0);
   let gallery = await dbModel.articleCount(-1, -1, "", 1);
   let diary = await dbModel.diaryCount('');
-  let file = mkdir.getFilesSize('public/files');
+  let file = await mkdir.getFilesSize('public/files');
   let room = 0;
   //单位换算
   if (file < 1024 * 1024) {
-    room = Math.round(file / 1024 * 1000) / 1000 + 'KB'
+    room = Math.round(file / 1024 * 100) / 100 + ' KB'
   } else {
-    room = Math.round(file / 1024 / 1024 * 1000) / 1000 + 'MB'
+    room = Math.round(file / 1024 / 1024 * 100) / 100 + ' MB'
   }
   //封装数据
   let data = {

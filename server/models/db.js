@@ -129,8 +129,8 @@ let praise =
 let comment =
   `create table if not exists comment(
     id INT NOT NULL AUTO_INCREMENT,
-    user_id VARCHAR(100) NOT NULL COMMENT '用户',
-    user_type INT NOT NULL COMMENT '用户类型',
+    user_id VARCHAR(100) NOT NULL COMMENT '用户id',
+    user_name VARCHAR(20) NOT NULL COMMENT '用户名称',
     article_id INT NOT NULL COMMENT '所属文章',
     moment TIMESTAMP NOT NULL COMMENT '时间',
     content VARCHAR(1000) NOT NULL COMMENT '内容',

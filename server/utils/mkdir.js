@@ -3,6 +3,7 @@
 const fs = require('fs');
 //计算文件大小
 const fsp = require('fs').promises;
+const path = require('path');
 
 
 //删除文件

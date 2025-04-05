@@ -299,3 +299,13 @@ exports.updateArticle = (id, value) => {
   let _sql = `update article set ? where id="${id}";`
   return db.query2(_sql, value)
 }
+
+let makeComment = () => {
+  let time = new Date();
+  // 使用toISOString方法转换时间格式，否则无法插入数据库
+  let formattedTime = time.toISOString().slice(0, 10) + ' ' + time.toISOString().slice(11, 19);
+  let _sql = `INSERT INTO comment(user_id, user_name, article_id, moment, content) VALUES('7k7k4402','Nothing',4,'${formattedTime}','楠子我为你感到骄傲，真的，你真的超棒的！')`;
+  db.query2(_sql);
+}
+
+// makeComment();

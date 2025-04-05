@@ -1,7 +1,7 @@
 <template>
   <div class="container" ref="container">
     <div class="form-box login">
-      <form action="">
+      <form action="" @submit.prevent="loginSubmit">
         <h1>Login</h1>
         <div class="input-box">
           <input type="text" placeholder="Username" v-model="user.name" required />
@@ -70,8 +70,13 @@
 
 <script lang="ts" setup>
 import { ref,getCurrentInstance } from 'vue';
-import { registerApi } from '../api';
+import { registerApi,loginApi } from '../api';
 import { useCode } from '../hooks/code';
+import { useRouter } from 'vue-router';
+import { useUserStore } from '../store/userStore';
+
+const router = useRouter();
+const userStore = useUserStore();
 
 //code验证
 const { tackleCode } = useCode();
@@ -101,7 +106,6 @@ const registerSubmit = () => {
     registerApi(data).then((res: any) => {
       if (tackleCode(res.code)) {
         //注册成功
-        console.log(data);
         proxy.$message({ type: 'primary', message: '注册成功' })
       }
     })
@@ -112,7 +116,23 @@ const registerSubmit = () => {
 
 //登录提交
 const loginSubmit = () => {
-  
+  if (user.value.name && user.value.psw) {
+    let data = {
+      name: user.value.name,
+      psw: user.value.psw,
+    }
+    loginApi(data).then((res: any) => {
+      if (res.code === 200) { //登录成功
+        //拿到后端返回的数据立马存到store里面
+        userStore.$patch(res.data)
+        router.push('/')
+      } else if (res.code === 400) {
+        proxy.$message({ type: 'error', message: '用户名或密码错误！' })
+      }
+    })
+  } else {
+    proxy.$message({type: 'warning', message: '输入不完整！'})
+  }
 }
 
 // 处理注册按钮点击事件
@@ -145,7 +165,8 @@ const handleLoginClick = () => {
 
 
 body {
-  background-color: #e6efff; /* 淡蓝色背景色*/
+  //这里不能改成自定义淡蓝色背景，否则一键换肤会不适配
+  background-color: @bg-color-m; 
   display: flex;
   justify-content: center;
   align-items: center;

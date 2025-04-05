@@ -15,6 +15,11 @@ module.exports = function (app) {
     serve.insertUser(req, res)
   })
 
+  //管理员登录
+  app.post('/login', (req, res) => {
+    serve.login(req, res)
+  })
+
   //获取评论
   app.post('/comment', (req, res) => {
     //强制必须带token来验证(让带token没有带返回400)
