@@ -41,11 +41,11 @@ const routes = [
   },
   {
     path: '/login',
-    component: () => import('../views/Login.vue'),
+    component: () => import('../responsive-login-and-registration/LoginRegistration.vue'),
   },
   {
     path: '/register',
-    component: () => import('../views/Register.vue'),
+    component: () => import('../responsive-login-and-registration/LoginRegistration.vue'),
   },
 ]
 

@@ -41,7 +41,7 @@ exports.isRegister = async (req, res) => {
 exports.insertUser = async (req, res) => {
   //获取前端的数据
   let data = req.body;
-  //注册管理员
+  // 注册管理员
   await dbModel.insertUser(data).then(() => {
     res.send({
       code: 200,

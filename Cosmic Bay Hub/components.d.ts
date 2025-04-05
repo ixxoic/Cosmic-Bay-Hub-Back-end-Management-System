@@ -43,6 +43,7 @@ declare module 'vue' {
     IconStarFill: typeof import('@yike-design/ui/es/components/svg-icon')['IconStarFill']
     IconSwitchOutline: typeof import('@yike-design/ui/es/components/svg-icon')['IconSwitchOutline']
     IconTickMinOutline: typeof import('@yike-design/ui/es/components/svg-icon')['IconTickMinOutline']
+    IconWechatFill: typeof import('@yike-design/ui/es/components/svg-icon')['IconWechatFill']
     Information: typeof import('./src/components/reply/information.vue')['default']
     Label: typeof import('./src/components/label/label.vue')['default']
     LabelManage: typeof import('./src/components/label/labelManage.vue')['default']

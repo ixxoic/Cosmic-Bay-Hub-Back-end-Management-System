@@ -1,4 +1,5 @@
 <template>
+  <HeadBar></HeadBar>
   <yk-space dir="vertical" size="l" class="file-view">
     <TopTitle :is-search="false" name="本地文件" style="margin-bottom: 8px;">
       <template #custom>
@@ -17,6 +18,7 @@
 import TopTitle from '../components/bar/TopTitle.vue';
 import subset from '../components/subset/subset.vue';
 import files from '../components/files/files.vue';
+import HeadBar from '../components/bar/HeadBar.vue';
 </script>
 
 <style lang="less" scoped>

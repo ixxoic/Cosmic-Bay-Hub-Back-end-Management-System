@@ -1,4 +1,5 @@
 <template>
+  <HeadBar></HeadBar>
   <div class="edit-gallery">
     <div class="edit-gallery_topbar">
       <p class="edit-gallery_topbar-title">新建摄影图库</p>
@@ -19,6 +20,7 @@
 <script setup lang="ts" name="EditGalleryView">
 import editGallery from '../components/gallery/editGallery.vue';
 import Myforms from '../components/forms/Myforms.vue';
+import HeadBar from '../components/bar/HeadBar.vue';
 
 </script>
 

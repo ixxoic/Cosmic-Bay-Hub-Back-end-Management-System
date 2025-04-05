@@ -1,4 +1,5 @@
 <template>
+  <HeadBar></HeadBar>
   <div class="edit-gallery">
     <div class="edit-gallery_topbar">
       <p class="edit-gallery_topbar-title">新建博客文章</p>
@@ -19,6 +20,7 @@ import { ref,getCurrentInstance } from 'vue';
 import editor from '../components/editor/editor.vue';
 import Myforms from '../components/forms/Myforms.vue';
 import { time } from '../utils/moment';
+import HeadBar from '../components/bar/HeadBar.vue';
 
 const proxy: any = getCurrentInstance()?.proxy
 

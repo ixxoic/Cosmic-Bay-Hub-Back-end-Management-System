@@ -1,4 +1,5 @@
 <template>
+  <HeadBar></HeadBar>
   <yk-space dir="vertical" size="xl">
     <TopTitle :is-search="false"></TopTitle>
     <gather></gather>
@@ -14,6 +15,7 @@ import TopTitle from '../components/bar/TopTitle.vue';
 import gather from '../components/overview/gather.vue'
 import datas from '../components/overview/datas.vue';
 import { comment } from '../components/reply/index';
+import HeadBar from '../components/bar/HeadBar.vue';
 </script>
 
 <style lang="less" scoped>
