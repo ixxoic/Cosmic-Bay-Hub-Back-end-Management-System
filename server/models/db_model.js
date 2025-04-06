@@ -51,6 +51,12 @@ exports.commentIsread = (id) => {
   return db.query2(_sql)
 }
 
+//删除评论
+exports.deleteComment = (id) => {
+  let _sql = `delete from comment where id="${id}";`
+  return db.query2(_sql)
+}
+
 //获取私信
 exports.getMessagePage = (pageSize, nowPage) => {
   let _sql = `select * from message order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
@@ -300,11 +306,13 @@ exports.updateArticle = (id, value) => {
   return db.query2(_sql, value)
 }
 
+//引入转换时间的方法
+const { formatLocalDate } = require('../utils/moment');
+
 let makeComment = () => {
   let time = new Date();
-  // 使用toISOString方法转换时间格式，否则无法插入数据库
-  let formattedTime = time.toISOString().slice(0, 10) + ' ' + time.toISOString().slice(11, 19);
-  let _sql = `INSERT INTO comment(user_id, user_name, article_id, moment, content) VALUES('7k7k4402','Nothing',4,'${formattedTime}','楠子我为你感到骄傲，真的，你真的超棒的！')`;
+  let formattedTime = formatLocalDate(time); // 使用toISOString方法转换时间格式，否则无法插入数据库
+  let _sql = `INSERT INTO comment(user_id, user_name, article_id, moment, content, complaint) VALUES('7k7k4409','李刚',11,'${formattedTime}','闺女啥时候回来看看哦，说了请你吃三两面的嘛',2)`;
   db.query2(_sql);
 }
 

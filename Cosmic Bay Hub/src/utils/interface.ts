@@ -5,14 +5,13 @@ export type ReplyData = {
     id: number;
     title: string;
   };
-  user: {
-    id: string | number; //有游客和登录用户
-    name: string;
-    imgurl: string;
-  };
-  comment: string;
+  user_id: string | number; //有游客和登录用户
+  user_name: string;
+  imgUrl: string;
+  content: string;
   moment: string;
   complaint?: number;
+  isread: number;
 };
 
 //文章分组

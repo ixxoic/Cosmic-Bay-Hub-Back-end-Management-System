@@ -10,7 +10,7 @@
     </yk-badge>
     <div><yk-theme style="font-size: 18px;"/></div>
     <yk-avatar
-      img-url="https://www.huohuo90.com:3003/user/6353b034dd4b583975e77fbe.png"
+      img-url="ixxioc.jpg"
     ></yk-avatar>
     <yk-button>退出</yk-button>
   </yk-space>

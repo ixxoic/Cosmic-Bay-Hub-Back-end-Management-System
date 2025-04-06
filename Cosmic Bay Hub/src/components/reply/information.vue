@@ -1,18 +1,20 @@
 <template>
   <yk-space size="m" class="reply">
-    <yk-avatar
-      img-url="https://www.huohuo90.com:3003/user/6353b034dd4b583975e77fbe.png"
-      v-if="isComment"
-    ></yk-avatar>
+    <yk-badge is-dot style="margin-top: 10px;" :hidden="content?.isread==1">
+      <yk-avatar :img-url="imgUrl" v-if="isComment" @click="changeIsread(props.content!.id)"></yk-avatar>
+    </yk-badge>
     <yk-space dir="vertical" size="s" class="reply_main">
       <div class="reply_name">
-        <yk-text strong>{{ content?.user.name }}</yk-text>
-        <yk-text  type="third" style="font-size: 12px;">{{ content?.moment }}</yk-text>
+        <yk-text strong>{{ content?.user_name }}</yk-text>
+        <yk-text  type="third" style="font-size: 12px;">{{ momentl(content?.moment!) }}</yk-text>
       </div>
-      <yk-space type="secondary">{{ content?.comment }}</yk-space>
+      <yk-space type="secondary">{{ content?.content }}</yk-space>
       <yk-space size="s" align="center" v-if="isComment">
-        <yk-tag type="success">
+        <yk-tag type="success" v-if="content?.article?.id! > -1"> 
           {{ content?.article?.title }}
+        </yk-tag>
+        <yk-tag v-else> 
+          文章已被删除
         </yk-tag>
         <yk-text type="danger" v-show="content?.complaint! > 0">举报 {{ content?.complaint }}</yk-text>
       </yk-space>
@@ -22,17 +24,28 @@
 </template>
 
 <script setup lang="ts" name="information">
+import { computed } from 'vue';
 import type { ReplyProps } from './reply';
+import { momentl } from '../../utils/moment';
 
 const props = withDefaults(defineProps<ReplyProps>(), {
   isComment: true,
 })
 
-const emits = defineEmits(['delete'])
+const emits = defineEmits(["delete", "isread"])
+
+//头像路径
+const imgUrl = computed(() => {
+  return "avatar/" + props.content?.id + ".jpg";
+})
 
 //删除评论
 const deleteReply = (e: number) => {
   emits('delete',e)
+}
+//评论已读
+const changeIsread = (e: number) => {
+  emits('isread', e)
 }
 </script>
 

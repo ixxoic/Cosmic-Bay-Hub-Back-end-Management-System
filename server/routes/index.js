@@ -32,6 +32,30 @@ module.exports = function (app) {
     }
   })
 
+  //将评论变成已读
+  app.post('/commentIsread', (req, res) => {
+    //强制必须带token来验证(让带token没有带返回400)
+    if (typeof (req.body.token) != 'undefined') {
+      serve.commentIsread(req, res)
+    } else {
+      res.send({
+        code: 400
+      })
+    }
+  })
+
+  //删除评论
+  app.post('/deleteComment', (req, res) => {
+    //强制必须带token来验证(让带token没有带返回400)
+    if (typeof (req.body.token) != 'undefined') {
+      serve.deleteComment(req, res)
+    } else {
+      res.send({
+        code: 400
+      })
+    }
+  })
+
   //获取私信
   app.post('/message', (req, res) => {
     if (typeof (req.body.token) != 'undefined') {

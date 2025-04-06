@@ -87,11 +87,18 @@ exports.getComment = async (req, res) => {
     if (result.length > 0) {
       //已经拿到某一条评论，但是每一条需要我们用异步去处理一下，获取我们每一条数据对应的文章是什么
       for (let i = 0; i < result.length; i++) {
+        //获取对应的文章，但是文章是可以删除的，所以要加一个if判断
         let articleTitle = await dbModel.getCommentArticleTitle(result[0].article_id)   //当时建表的时候字段是这样写的
-        //拼接数据
-        result[i].article = {
-          id: result[i].article_id,
-          title: articleTitle[0].title
+        if (articleTitle.length > 0) {
+          //拼接数据
+          result[i].article = {
+            id: result[i].article_id,
+            title: articleTitle[0].title
+          }
+        } else {
+          result[i].article = {
+            id: -1,
+          }
         }
       }
     }
@@ -101,6 +108,26 @@ exports.getComment = async (req, res) => {
         count,
         result
       }
+    })
+  })
+}
+
+//将评论变成已读
+exports.commentIsread = async (req, res) => {
+  let data = req.body;
+  await dbModel.commentIsread(data.id).then(() => {
+    res.send({
+      code: 200,
+    })
+  })
+}
+
+//删除评论
+exports.deleteComment = async (req, res) => {
+  let data = req.body;
+  await dbModel.deleteComment(data.id).then(() => {
+    res.send({
+      code: 200,
     })
   })
 }
