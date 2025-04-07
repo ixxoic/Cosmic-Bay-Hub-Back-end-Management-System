@@ -40,7 +40,7 @@ const getVisit = (e: string) => {
     data = data.slice(0,7)
   }
   visitData.value = data;
-   console.log(visitData.value) 
+  //  console.log(visitData.value) 
 }
 
 const visitRadio = ref('week')

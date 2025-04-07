@@ -9,7 +9,7 @@
         </yk-space>
       </template>
     </TopTitle>
-    <subset></subset>
+    <subset :classify="2"></subset>
     <files :page-size="10" :subset-id="-1"></files>
   </yk-space>
 </template>

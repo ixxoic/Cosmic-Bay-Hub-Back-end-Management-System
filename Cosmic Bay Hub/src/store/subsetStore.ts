@@ -7,7 +7,6 @@ export const useSubsetStore = defineStore('subset', {
       //所有这些属性都将自动推断出他们的类型
       count: 0,
       data: [] as SubsetData[],
-      beLiked: 7,
     }
   },
   getters: {

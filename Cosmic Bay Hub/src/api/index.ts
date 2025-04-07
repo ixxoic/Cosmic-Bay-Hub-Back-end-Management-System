@@ -21,3 +21,15 @@ export const commentIsreadApi = (data: object) => fetch.post('/commentIsread', d
 
 //删除评论
 export const deleteCommentApi = (data: object) => fetch.post('/deleteComment', data)
+
+//获取私信
+export const messageApi = (data: object) => fetch.post('/message', data)
+
+//获取未读私信数
+export const notReadMessageApi = (data: object) => fetch.post('/notReadMessage', data)
+
+//删除私信
+export const deleteMessageApi = (data: object) => fetch.post('/deleteMessage', data)
+
+//新建分组
+export const addSubsetApi = (data: object) => fetch.post('/addSubset', data)

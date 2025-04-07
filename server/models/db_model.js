@@ -64,8 +64,13 @@ exports.getMessagePage = (pageSize, nowPage) => {
 }
 
 //查询私信总数
-exports.messageCount = () => {
-  let _sql = `select count(*) as count from message;`
+exports.messageCount = (isread) => {
+  let _sql;
+  if (isread == 0) {  //获取未读的私信数量，如果该count大于0就显示红点
+    _sql = `select count(*) as count from message where isread=0;`
+  } else {  //查询所有私信数量
+    _sql = `select count(*) as count from message;`
+  }
   return db.query2(_sql)
 }
 
@@ -73,6 +78,12 @@ exports.messageCount = () => {
 //我们把这个放在后端进行处理，只要我们查询了就说明已读了
 exports.messageIsread = (id) => {
   let _sql = `update message set isread=1 where id="${id}";`
+  return db.query2(_sql)
+}
+
+//删除私信
+exports.deleteMessage = (id) => {
+  let _sql = `delete from message where id="${id}";`
   return db.query2(_sql)
 }
 
@@ -309,11 +320,11 @@ exports.updateArticle = (id, value) => {
 //引入转换时间的方法
 const { formatLocalDate } = require('../utils/moment');
 
-let makeComment = () => {
+let makeMessage = () => {
   let time = new Date();
   let formattedTime = formatLocalDate(time); // 使用toISOString方法转换时间格式，否则无法插入数据库
-  let _sql = `INSERT INTO comment(user_id, user_name, article_id, moment, content, complaint) VALUES('7k7k4409','李刚',11,'${formattedTime}','闺女啥时候回来看看哦，说了请你吃三两面的嘛',2)`;
+  let _sql = `INSERT INTO message(user_id, user_name, moment, content) VALUES('7k7k4417','烏','${formattedTime}','渣男生日快乐！祝你身体健康，天天开心！等放了假一起出来聚一聚啊我们几个老朋友，叫上丫丫小烁毛峰他们')`;
   db.query2(_sql);
 }
 
-// makeComment();
+// makeMessage();

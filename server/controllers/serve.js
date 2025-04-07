@@ -138,10 +138,10 @@ exports.getMessage = async (req, res) => {
   let count = -1;
   await dbModel.getMessagePage(data.pageSize, data.nowPage).then(async (result) => {
     if (data.count) {
-      let c = await dbModel.messageCount()
+      let c = await dbModel.messageCount(1) //获取全部私信总数，传1
       count = c[0].count;
     }
-    if (result, length > 0) {
+    if (result.length > 0) {
       //将私信变为已读
       for (let i = 0; i < result.length; i++) {
         await dbModel.messageIsread(result[i].id)
@@ -153,6 +153,26 @@ exports.getMessage = async (req, res) => {
         count,
         result
       }
+    })
+  })
+}
+
+//获取未读的私信总数
+exports.notReadMessage = async (req, res) => {
+  await dbModel.messageCount(0).then(async (result) => {
+    res.send({
+      code: 200,
+      data: result[0].count
+    })
+  })
+}
+
+//删除私信
+exports.deleteMessage = async (req, res) => {
+  let data = req.body;
+  await dbModel.deleteMessage(data.id).then(() => {
+    res.send({
+      code: 200,
     })
   })
 }
@@ -298,9 +318,10 @@ exports.subset = async (req, res) => {
 //新建分组
 exports.addSubset = async (req, res) => {
   let data = req.body;
-  await dbModel.addSubset(data.value).then(() => {
+  await dbModel.addSubset(data.value).then((result) => {
     res.send({
       code: 200,
+      data: result.insertId, //将数据返回给前端，因为前端异步要显示新建的分组
     })
   })
 }

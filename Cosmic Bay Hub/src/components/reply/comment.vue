@@ -34,7 +34,7 @@ const props = withDefaults(defineProps<CommentProps>(), {
 })
 
 //总数
-const count = ref<number>(279)
+const count = ref<number>()
 //数据内容
 const comments = ref();
 

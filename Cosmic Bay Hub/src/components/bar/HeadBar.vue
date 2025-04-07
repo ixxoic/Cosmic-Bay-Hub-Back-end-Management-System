@@ -5,16 +5,16 @@
     <span class="name">北冥博客后台</span>
   </yk-space>
   <yk-space align="center" size="xl">
-    <yk-badge is-dot>
+    <yk-badge is-dot :hidden="isread">
       <IconMailOutline style="font-size: 20px;" @click="changeMessage(true)"/>
     </yk-badge>
     <div><yk-theme style="font-size: 18px;"/></div>
     <yk-avatar
       img-url="ixxioc.jpg"
     ></yk-avatar>
-    <yk-button>退出</yk-button>
+    <yk-button @click="logout">退出</yk-button>
   </yk-space>
-  <message :active="active" @close="changeMessage(false)" :page-size="9"></message>
+  <message :active="active" @close="changeMessage(false)" :page-size="4"></message>
 </div>
 </template>
 
@@ -22,9 +22,10 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { message } from '../reply/index';
-import { isRegisterApi } from '../../api';
+import { isRegisterApi,notReadMessageApi } from '../../api';
 import { useCode } from '../../hooks/code';
 import { useUserStore } from '../../store/userStore';
+import { useStore } from '@yike-design/ui/es/components/table/src/store';
 
 const active = ref<boolean>(false)
 
@@ -64,9 +65,36 @@ const isLogin = () => {
   }
 }
 
+//获取未读私信数量
+const isread = ref(false);
+const noreadMsg = () => {
+  let data = {
+    token: userStore.token,
+  }
+  notReadMessageApi(data).then((res: any) => {
+    if (tackleCode(res.code)) {
+      if (res.data == 0) {  //没有未读的私信
+        isread.value = true;  //不显示红点
+      }
+    }
+  })
+}
+
+//退出系统
+const logout = () => {
+  userStore.$patch(
+    {
+      id: -1,
+      name: '',
+      token: '',
+    }
+  )
+  router.push('/login')
+}
 
 onMounted(() => {
   isRegister();
+  noreadMsg();
 })
 </script>
 

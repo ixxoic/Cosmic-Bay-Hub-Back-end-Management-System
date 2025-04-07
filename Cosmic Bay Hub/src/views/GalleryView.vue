@@ -2,7 +2,7 @@
   <HeadBar></HeadBar>
   <yk-space dir="vertical" style="width: 100%;" size="l">
     <TopTitle name="摄影图库" :isSearch="true" style="margin-bottom: 8px;"></TopTitle>
-    <subset></subset>
+    <subset :classify="1"></subset>
     <gallery></gallery>
   </yk-space>
 </template>

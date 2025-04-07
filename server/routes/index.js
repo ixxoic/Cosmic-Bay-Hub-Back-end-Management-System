@@ -67,6 +67,29 @@ module.exports = function (app) {
     }
   })
 
+  //获取未读私信数
+  app.post('/notReadMessage', (req, res) => {
+    if (typeof (req.body.token) != 'undefined') {
+      serve.notReadMessage(req, res)
+    } else {
+      res.send({
+        code: 400
+      })
+    }
+  })
+
+  //删除私信
+  app.post('/deleteMessage', (req, res) => {
+    //强制必须带token来验证(让带token没有带返回400)
+    if (typeof (req.body.token) != 'undefined') {
+      serve.deleteMessage(req, res)
+    } else {
+      res.send({
+        code: 400
+      })
+    }
+  })
+
   //获取文章
   app.post('/article', (req, res) => {
     if (typeof (req.body.token) != 'undefined') {

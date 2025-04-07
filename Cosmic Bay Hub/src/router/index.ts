@@ -28,7 +28,11 @@ const routes = [
       {
         path: 'diary',
         component: () => import('../views/DiaryView.vue'),
-      }
+      },
+      {
+        path: '/settings',
+        component: () => import('../views/SettingView.vue'),
+      },
     ],
   },
   {

@@ -2,7 +2,7 @@
   <HeadBar></HeadBar>
   <yk-space dir="vertical" style="width: 100%;" size="l">
     <TopTitle name="博客文章" :isSearch="true" style="margin-bottom: 8px;"></TopTitle>
-    <subset></subset>
+    <subset :classify="0"></subset>
     <yk-space style="width: 100%;">
       <div style="width: 100%;">
         <articleView></articleView>
