@@ -47,8 +47,13 @@
 
 <script setup lang="ts" name="Myforms">
 import { ref,onMounted,computed,watch } from 'vue';
-import { subset, mklabel } from '../../mock/data';
+import { mklabel } from '../../mock/data';
 import type { LabelData } from '../../utils/interface';
+import { useSubset } from '../../hooks/subset';
+import { useSubsetStore } from '../../store/subsetStore';
+
+const { getSubset } = useSubset();
+const subsetStore = useSubsetStore();
 
 const props = defineProps({
   classify: {
@@ -89,9 +94,7 @@ const subsetName = ref();
 
 //获取分类名称
 const subsetList = ref();
-const getSubset = () => {
-  subsetList.value = subset.data.list;
-}
+// subsetList.value = subsetStore.data
 
 //下拉菜单选择分类
 const subsetSelect = (e: number) => {
@@ -112,7 +115,7 @@ const labelArr = ref<any[]>([])
 const rawLabel = () => {
   labelData.value = mklabel.data.list;
   for (let i = 0; i < labelData.value.length; i++){
-    labelArr.value.push(labelData.value[i].name)
+    labelArr.value.push(labelData.value[i].label_name)
   }
 }
 
@@ -159,8 +162,16 @@ watch(formData.value, (e) => {
   emits('formData', e);
 })
 
+watch(
+  () => subsetStore.data,
+  (e) => {
+    subsetList.value = e
+  },
+  {immediate: true}
+)
+
 onMounted(() => {
-  getSubset();
+  getSubset(props.classify);
   rawLabel();
 })
 </script>

@@ -25,10 +25,8 @@
       </yk-modal>
     </div>
     <yk-space wrap size="s">
-      <yk-tag v-for="item in label" :key="item.id"
-        :class="{'label_menu-selected': selected == item.id + 'label'}"
-        @click="changeOption(item.id,'label')">
-        {{ item.name }}
+      <yk-tag v-for="item in label" :key="item.id">
+        {{ item.label_name }}
       </yk-tag>
     </yk-space>
   </div>
@@ -36,30 +34,32 @@
 
 <script setup lang="ts" name="labelView">
 import { onMounted,ref,getCurrentInstance } from 'vue';
-import { mklabel } from '../../mock/data';
 // import labelManage from './labelManage.vue';
 import type { LabelData } from '../../utils/interface';
+import { useUserStore } from '../../store/userStore';
+import { useCode } from '../../hooks/code';
+import { labelApi,addLabelApi } from '../../api';
+// import { moment } from '../../utils/moment';
+
+const userStore = useUserStore();
+const { tackleCode } = useCode();
 
 //新建分组内容
 const inputValue = ref<number|string>()
 
 const emits = defineEmits(['nowlabel'])
 
-//当前选择的标签
-const selected = ref<string>('-1all')
-
-//选择标签切换
-const changeOption = (id: number | string, type: string) => {
-  if (id + type != selected.value) {
-    selected.value = id + type;
-    emits('nowlabel',{id,type})
-  }
-}
-
 //获取标签
 const label = ref<LabelData[]>([])
 const getlabel = () => {
-  label.value = [...mklabel.data.list];
+  let request = {
+    token: userStore.token
+  }
+  labelApi(request).then((res: any) => {
+    if (tackleCode(res.code)) {
+      label.value = [...res.data];
+    }
+  })
 }
 
 const proxy: any = getCurrentInstance()?.proxy
@@ -70,16 +70,24 @@ function cancel() {
 //新建标签
 function confirm() {
   if (inputValue.value) {
-    //我们暂时先自己造一个，到时候会将数据拿给后端存到数据库中，再把id拿出来的
-    let obj = {
-      id: 'ixxioc',
-      name: inputValue.value,
-      value: 0,
-      moment: '2025-3-21 16:50',
+    let request = {
+      token: userStore.token,
+      value: {
+        label_name: inputValue.value,
+        moment: new Date()
+      }
     }
-    label.value.push(obj)
-    inputValue.value = ""
-    proxy.$message({ type: 'primary', message: '创建成功' })
+    addLabelApi(request).then((res: any) => {
+      if (tackleCode(res.code)) {
+        let obj = {
+          id: res.id,
+          label_name: request.value.label_name!
+        }
+        label.value.push(obj)
+        inputValue.value = ""
+        proxy.$message({ type: 'primary', message: '创建成功' })
+      }
+    })
   }
   else {
     proxy.$message({ type: 'warning', message: '请输入！' })

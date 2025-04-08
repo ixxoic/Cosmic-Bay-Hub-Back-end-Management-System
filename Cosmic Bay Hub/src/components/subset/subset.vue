@@ -25,7 +25,7 @@
       </div>
     </yk-space>
     <yk-space style="flex: none;">
-      <yk-popconfirm title="新建分组" placement="bottom" @cancel="cancel" @confirm="confirm" trigger="click">
+      <yk-popconfirm title="新建分组" placement="bottom" @cancel="cancel" @confirm="confirm(props.classify)" trigger="click">
       <yk-text type="primary">
         <IconCirclePlusOutline style="margin-right: 4px;"/>新建
       </yk-text>
@@ -49,20 +49,25 @@
 </template>
 
 <script setup lang="ts" name="subset">
-import { onMounted,ref,getCurrentInstance,watch } from 'vue';
-import { subset, state } from '../../mock/data';
-import { useSubsetStore } from '../../store/subsetStore';
+import { onMounted } from 'vue';
+import { state } from '../../mock/data';
 import subsetManage from './subsetManage.vue';
-import { useUserStore } from '../../store/userStore';
-import { addSubsetApi } from '../../api';
-import { useCode } from '../../hooks/code';
+import { useSubsetStore } from '../../store/subsetStore';
+import { useSubset } from '../../hooks/subset';
 
-const userStore = useUserStore();
-
-const { tackleCode } = useCode();
-
-//store
 const subsetStore = useSubsetStore();
+
+const {
+  inputValue,
+  selected,
+  visible,
+  changeOption,
+  getSubset,
+  cancel,
+  confirm,
+  showModal,
+} = useSubset();
+
 
 //这个让它的父级传给他，也就是ArticleView、GalleryView、FileView
 const props = defineProps({
@@ -72,86 +77,9 @@ const props = defineProps({
   }
 })
 
-//新建分组内容
-const inputValue = ref<number|string>()
-
-const emits = defineEmits(['nowSubset'])
-
-//当前选择的标签
-const selected = ref<string>('-1all')
-
-//选择标签切换
-const changeOption = (id: number | string, type: string) => {
-  if (id + type != selected.value) {
-    selected.value = id + type;
-    emits('nowSubset',{id,type})
-  }
-}
-
-//获取分组
-//左边的subsetStore是pinia管理库，右边的subset是mock生成的数据
-const getSubset = () => {
-  subsetStore.data = subset.data.list;
-  subsetStore.count = subset.data.count;
-}
-
-const proxy: any = getCurrentInstance()?.proxy
-//取消新建
-function cancel() {
-  inputValue.value = ""
-}
-//新建分组
-function confirm() {
-  if (inputValue.value) {
-    let request = {
-      token: userStore.token,
-      value: {
-        moment: new Date(),
-        classify: props.classify,
-        subset_name: inputValue.value
-      }
-    }
-    //将数据拿给后端
-    addSubsetApi(request).then((res: any) => {
-      if (tackleCode(res.code)) {
-        // console.log(res);
-        let sub = {
-          id: res.data,
-          name: inputValue.value!,
-          value: 0
-        }
-        subsetStore.data.push(sub)
-        inputValue.value = ""
-        proxy.$message({ type: 'primary', message: '创建成功' })
-      }
-    })
-    //我们需要获取到后端返回的数据，知道新建的分组的id是多少再进行拼接才能显示
-  }
-  else {
-    proxy.$message({ type: 'warning', message: '请输入！' })
-  }
-  
-}
-
-//管理分组
-const visible = ref<boolean>(false)
-const showModal = (e: boolean) => {
-  visible.value = e
-}
-
-//监视classify的变化，以及时更新subset
-watch(
-  () => props.classify,
-  (n) => {
-    // console.log(n);
-  },
-  {
-    immediate: true
-  }
-)
 
 onMounted(() => {
-  getSubset();
+  getSubset(props.classify);
 })
 
 </script>

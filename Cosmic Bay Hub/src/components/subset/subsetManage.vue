@@ -24,13 +24,13 @@
 </template>
 
 <script setup lang="ts" name="subsetManage">
-import { getCurrentInstance } from 'vue';
 import { useSubsetStore } from '../../store/subsetStore';
+import { useSubset } from '../../hooks/subset';
+
+const { deleteSubset, updateSubset } = useSubset();
 
 //store
 const subsetStore = useSubsetStore();
-
-const proxy: any = getCurrentInstance()?.proxy
 
 
 //当前分组名称：判断当前有没有修改，再进行提交给后端修改
@@ -50,21 +50,8 @@ const blurSubset = (id: number|string) => {
   let result = subsetStore.data.find((item: { id: number | string }) => item.id === id)
   if (result && nowName!=result.name) {
     //提交后端处理
-    proxy.$message({type: 'primary', message: '修改成功'})
+    updateSubset(result)
   }
-}
-
-//删除分组
-const deleteSubset = (e: number | string) => {
-  subsetStore.data = subsetStore.data.filter(
-    (obj: { value: any; id: number | string }) => {
-      if (obj.id === e) {
-        subsetStore.exclude.value += obj.value
-      }
-      return obj.id !== e;
-    }
-  )
-  proxy.$message({type: 'primary', message: '删除成功'})
 }
 
 </script>

@@ -33,3 +33,24 @@ export const deleteMessageApi = (data: object) => fetch.post('/deleteMessage', d
 
 //新建分组
 export const addSubsetApi = (data: object) => fetch.post('/addSubset', data)
+
+//获取分组
+export const subsetApi = (data: object) => fetch.post('/subset', data)
+
+//修改分组
+export const updateSubsetApi = (data: object) => fetch.post('/updateSubset', data)
+
+//删除分组
+export const deleteSubsetApi = (data: object) => fetch.post('/deleteSubset', data)
+
+//查询获取标签
+export const labelApi = (data: object) => fetch.post('/label', data)
+
+//新建标签
+export const addLabelApi = (data: object) => fetch.post('/addLabel', data)
+
+//删除标签
+export const deleteLabelApi = (data: object) => fetch.post('/deleteLabel', data)
+
+//新建文章/图库
+export const createArticleApi = (data: object) => fetch.post('/createArticle', data)

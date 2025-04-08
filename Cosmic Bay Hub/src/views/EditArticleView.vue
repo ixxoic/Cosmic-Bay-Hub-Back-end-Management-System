@@ -53,6 +53,7 @@ const submit = (e: number) => {
         moment: new Date(),
       }
     }
+    console.log(request);
   } else {
     proxy.$message({type: 'warning', message: '请输入标题'})
   }

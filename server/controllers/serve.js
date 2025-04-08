@@ -277,12 +277,12 @@ exports.subset = async (req, res) => {
   await dbModel.getSubset(data.classify).then(async (result) => {
     if (data.classify == 0 | data.classify == 1) {  //0文章1图片
       //因为当时建表的时候是将他们合在一起了，用了classify来做区分
-      let count = await dbModel.articleCount(-1, -1, "", classify) //参数分别是state subsetId serchTerm classify
+      let count = await dbModel.articleCount(-1, -1, "", data.classify) //参数分别是state subsetId serchTerm classify
       //这里第一个参数置为-1是因为我们想获取到全部的分组，具体可以到db_Model去看
       let list = []
       if (result.length > 0) {
         for (let i = 0; i < result.length; i++) {
-          let value = await dbModel.articleCount(-1, result[i].id, "", classify);
+          let value = await dbModel.articleCount(-1, result[i].id, "", data.classify);
           list[i] = {
             id: result[i].id,
             value: value[0].count,  //数据总数
@@ -359,9 +359,10 @@ exports.getLabel = async (req, res) => {
 //新增标签
 exports.addLabel = async (req, res) => {
   let data = req.body;
-  await dbModel.addLabel(data.value).then(() => {
+  await dbModel.addLabel(data.value).then((result) => {
     res.send({
       code: 200,
+      id: result.insertId
     })
   })
 }

@@ -36,8 +36,8 @@ export interface FileData {
 //标签
 export interface LabelData {
   id: number | string;
-  name: number | string;
-  moment?: string;
+  label_name: number | string;
+  moment?: Date;
 }
 
 //文章
