@@ -198,7 +198,7 @@ exports.deleteSubset = (id) => {
 
 //查询获取标签
 exports.getLabel = () => {
-  let _sql = `select * from label;`
+  let _sql = `select * from label order by id desc;`  //倒序排，新创建的在最前面显示
   return db.query2(_sql)
 }
 

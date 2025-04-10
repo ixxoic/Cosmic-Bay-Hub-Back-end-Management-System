@@ -25,11 +25,11 @@
       </div>
     </yk-space>
     <div class="form_cover" v-if="props.classify == 0">
-      <yk-upload :upload-url="uploadUrl" :file-list="fileUrl" accept="image/*" :limit="1" desc="封面800x600"></yk-upload>
+      <yk-upload :upload-url="uploadUrl" :file-list="fileUrl" accept="image/*" :limit="1" desc="封面800x600" @handleSuccess="handleSuccess"></yk-upload>
     </div>
     <yk-modal v-model="visible" title="选择标签" size="s" :show-footer="false">
       <yk-space dir="vertical" size="l">
-        <yk-input v-model="inputLabel" placeholder="请输入标签，回车确定" style="width: 280px;" @submit="addLabel"></yk-input>
+        <yk-input v-model="inputValue" placeholder="请输入标签，回车确定" style="width: 280px;" @submit="addLabel"></yk-input>
         <yk-space size="s">
           <yk-tag v-for="(tag,index) in formData.label" :key="index" shape="round" closeable @close="deleteLabel(tag)">
             {{ tag }}
@@ -47,13 +47,16 @@
 
 <script setup lang="ts" name="Myforms">
 import { ref,onMounted,computed,watch } from 'vue';
-import { mklabel } from '../../mock/data';
-import type { LabelData } from '../../utils/interface';
 import { useSubset } from '../../hooks/subset';
+import { useLabel } from '../../hooks/label';
 import { useSubsetStore } from '../../store/subsetStore';
+import { baseUrl,baseImgPath } from '../../utils/env';
+import { useCode } from '../../hooks/code';
 
 const { getSubset } = useSubset();
+const { getLabel,label,inputValue,confirm } = useLabel();
 const subsetStore = useSubsetStore();
+const { tackleCode } = useCode();
 
 const props = defineProps({
   classify: {
@@ -107,17 +110,8 @@ const subsetSelect = (e: number) => {
 }
 
 //获取标签
-//标签数据数组
-const labelData = ref<LabelData[]>([])
 //可供选择的标签们
 const labelArr = ref<any[]>([])
-
-const rawLabel = () => {
-  labelData.value = mklabel.data.list;
-  for (let i = 0; i < labelData.value.length; i++){
-    labelArr.value.push(labelData.value[i].label_name)
-  }
-}
 
 //标签弹窗
 const visible = ref<boolean>(false)
@@ -126,13 +120,13 @@ const showLabel = () => {
   visible.value = true
 }
 
-//新创建的标签
-const inputLabel = ref();
+//新创建的标签  是从hooks导出的inputValue
 //回车增加标签
 const addLabel = () => {
-  if (inputLabel.value && formData.value.label.length < 3) {
-    formData.value.label.push(inputLabel.value)
-    inputLabel.value = ""
+  if (inputValue.value && formData.value.label.length < 3) {
+    //数据库中新增标签
+    confirm();
+    formData.value.label.push(inputValue.value)
   }
 }
 
@@ -155,8 +149,17 @@ const deleteLabel = (e: string | number) => {
 }
 
 //封面
-const uploadUrl = ""
-const fileUrl = ref([])
+const uploadUrl = `${baseUrl}/upload`
+const fileUrl = ref<{name: string, url: string}[]>([])
+
+//图片提交成功的回调
+const handleSuccess = (res: any) => {
+  if (tackleCode(res.code)) {
+    let photoUrl = { name: res.data.file_name, url: baseImgPath + '/' + res.data.url }
+    fileUrl.value.push(photoUrl)
+    formData.value.cover = res.data.url
+  }
+}
 
 watch(formData.value, (e) => {
   emits('formData', e);
@@ -170,9 +173,19 @@ watch(
   {immediate: true}
 )
 
+watch(
+  () => label.value,
+  (e: any) => {
+    for (let i = 0; i < e.length; i++) {
+      labelArr.value.push(e[i].label_name)
+    }
+  },
+  {immediate: true}
+)
+
 onMounted(() => {
   getSubset(props.classify);
-  rawLabel();
+  getLabel();
 })
 </script>
 
@@ -232,7 +245,12 @@ onMounted(() => {
     height: 120px;
   }
 
-  .yk-uplod-picture {
+  .yk-upload-picture {
+    width: 160px;
+    height: 120px;
+  }
+
+  .yk-upload__picture {
     width: 160px;
     height: 120px;
   }

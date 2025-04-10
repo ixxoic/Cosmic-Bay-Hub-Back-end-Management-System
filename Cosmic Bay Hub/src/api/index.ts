@@ -54,3 +54,11 @@ export const deleteLabelApi = (data: object) => fetch.post('/deleteLabel', data)
 
 //新建文章/图库
 export const createArticleApi = (data: object) => fetch.post('/createArticle', data)
+
+//文件上传
+export const uploadApi = (data: object) => fetch.post('/upload', data)
+
+
+
+
+

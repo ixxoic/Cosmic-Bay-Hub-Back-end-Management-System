@@ -16,12 +16,12 @@ const storage = multer.diskStorage({
   filename: function (req, file, cb) {
     let name = "";    //自己拼接名字，避免用户命名使用中文出现错误
 
-    const files = req.file.originalname.split('.')
     //正则匹配后缀名
+    const files = file.originalname.split('.')
     // let type = file.originalname.replace(/.+\./, ".")
     let type = '.' + files[1];
 
-    name = Date().getTime() + random(1, 1000) + type;
+    name = new Date().getTime() + random(1, 1000) + type;
 
     cb(null, name); //保存文件的名称，避免重名冲突
   }
@@ -35,10 +35,11 @@ module.exports = function (app) {
   app.post('/upload', upload.single('file'), (req, res) => {
     try {
       //文件已经保存到'uploads/'目录下，并且'req.file'包含了文件的信息
+      // console.log(req.file);
       const file = req.file.originalname.split('.')
       let data = {
         url: req.file.filename,
-        fileName: file[0],
+        file_name: file[0],
         format: file[1],
         moment: new Date(),
       }
