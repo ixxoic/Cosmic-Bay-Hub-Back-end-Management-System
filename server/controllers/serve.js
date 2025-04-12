@@ -478,10 +478,18 @@ exports.deleteDiary = async (req, res) => {
   })
 }
 
+const { formatLocalDate } = require('../utils/moment');
+
 //新建文章/图库
 exports.createArticle = async (req, res) => {
-  let data = req.body;
-  await dbModel.createArticle(data.diaryId).then(() => {
+  let data = req.body.value;
+  (function () {
+    if (data.label) {
+      data.label = data.label.join(',');
+    }
+    data.moment = formatLocalDate(data.moment);
+  })();
+  await dbModel.createArticle(data).then(() => {
     res.send({
       code: 200,
     })
@@ -491,7 +499,7 @@ exports.createArticle = async (req, res) => {
 //获取文章/图库用于修改
 exports.gainArticle = async (req, res) => {
   let data = req.body;
-  await dbModel.gainArticle(data.articleId).then((result) => {
+  await dbModel.gainArticle(data.id).then((result) => {
     res.send({
       code: 200,
       data: result,
@@ -502,10 +510,17 @@ exports.gainArticle = async (req, res) => {
 //修改文章/图库
 exports.updateArticle = async (req, res) => {
   let data = req.body;
-  await dbModel.updateArticle(data.articleId, data.value).then((result) => {
+  (function () {
+    if (data.value.label) {
+      data.value.label = data.value.label.join(',');
+    }
+  })();
+  await dbModel.updateArticle(data.id, data.value).then((result) => {
     res.send({
       code: 200,
+      data: result.insertId   //把文章id传回去来确保是否真的获取到了文章id
     })
+    console.log("更新成功了")
   })
 }
 

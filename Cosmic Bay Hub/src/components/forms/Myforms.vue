@@ -70,7 +70,7 @@ const emits = defineEmits(['formData'])
 
 const formData = ref<any>({
   title: "",
-  subsetId: undefined,
+  subset_id: undefined,
   label: [],
   introduce: '',
   cover: '',
@@ -101,7 +101,7 @@ const subsetList = ref();
 
 //下拉菜单选择分类
 const subsetSelect = (e: number) => {
-  formData.value.subsetId!=e;
+  formData.value.subset_id!=e;
   for (let i = 0; i < subsetList.value.length; i++){
     if (e == subsetList.value[i].id) {
       subsetName.value = subsetList.value[i].name;
@@ -161,9 +161,13 @@ const handleSuccess = (res: any) => {
   }
 }
 
-watch(formData.value, (e) => {
-  emits('formData', e);
-})
+watch(
+  () => formData.value,
+  (e) => {
+    emits('formData', e);
+  },
+  // {immediate: true}
+)
 
 watch(
   () => subsetStore.data,

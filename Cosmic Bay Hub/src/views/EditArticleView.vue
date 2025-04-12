@@ -4,7 +4,7 @@
     <div class="edit-gallery_topbar">
       <p class="edit-gallery_topbar-title">新建博客文章</p>
       <yk-space align="center">
-        <yk-text type="secondary">{{ nowMoment }}保存</yk-text>
+        <yk-text type="secondary" v-show="nowMoment">{{ nowMoment }}保存</yk-text>
         <yk-button type="secondary" @click="submit(0)">保存</yk-button>
         <yk-button @click="submit(1)">发布</yk-button>
       </yk-space>
@@ -16,48 +16,17 @@
 </template>
 
 <script setup lang="ts" name="EditGalleryView">
-import { ref,getCurrentInstance } from 'vue';
 import editor from '../components/editor/editor.vue';
 import Myforms from '../components/forms/Myforms.vue';
-import { time } from '../utils/moment';
 import HeadBar from '../components/bar/HeadBar.vue';
+import { useArticle } from '../hooks/article';
 
-const proxy: any = getCurrentInstance()?.proxy
-
-//收取form内容
-const formData = ref();
-const getFormData = (e: any) => {
-  formData.value = e;
-}
-
-//收取Editor内容
-const editorData = ref();
-const getEditorData = (e: any) => {
-  editorData.value = e;
-}
-
-//发布
-const nowMoment = ref();
-const submit = (e: number) => {
-  if (formData.value && formData.value.title) {
-    if (e == 0) {
-      let nowTime = new Date();
-      nowMoment.value = time(nowTime);
-    }
-    let request = {
-      ...formData.value,
-      ... {
-        content: editorData.value,
-        state: e,
-        classify: 0,
-        moment: new Date(),
-      }
-    }
-    console.log(request);
-  } else {
-    proxy.$message({type: 'warning', message: '请输入标题'})
-  }
-}
+const {
+  getFormData,
+  getEditorData,
+  submit,
+  nowMoment
+} = useArticle();
 
 </script>
 

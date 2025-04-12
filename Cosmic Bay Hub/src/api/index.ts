@@ -58,6 +58,9 @@ export const createArticleApi = (data: object) => fetch.post('/createArticle', d
 //文件上传
 export const uploadApi = (data: object) => fetch.post('/upload', data)
 
+//更新文章
+export const updateArticleApi = (data: object) => fetch.post('/updateArticle', data)
+
 
 
 
