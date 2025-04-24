@@ -56,6 +56,7 @@ import { useSubsetStore } from '../../store/subsetStore';
 import { useSubset } from '../../hooks/subset';
 
 const subsetStore = useSubsetStore();
+const emits = defineEmits(['nowSubset'])
 
 const {
   inputValue,
@@ -66,7 +67,7 @@ const {
   cancel,
   confirm,
   showModal,
-} = useSubset();
+} = useSubset(emits);
 
 
 //这个让它的父级传给他，也就是ArticleView、GalleryView、FileView

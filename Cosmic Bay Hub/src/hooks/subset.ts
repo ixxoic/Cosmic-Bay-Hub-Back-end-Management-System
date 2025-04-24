@@ -1,4 +1,4 @@
-import { ref, getCurrentInstance, defineEmits } from 'vue';
+import { ref, getCurrentInstance } from 'vue';
 import { useSubsetStore } from '../store/subsetStore';
 import { useUserStore } from '../store/userStore';
 import { addSubsetApi, subsetApi, deleteSubsetApi, updateSubsetApi } from '../api';
@@ -11,12 +11,10 @@ const { tackleCode } = useCode();
 //store
 const subsetStore = useSubsetStore();
 
-export function useSubset() {
+export function useSubset(emits: any) {
 
   //新建分组内容
   const inputValue = ref<number | string>()
-
-  const emits = defineEmits(['nowSubset'])
 
   //当前选择的标签
   const selected = ref<string>('-1all')

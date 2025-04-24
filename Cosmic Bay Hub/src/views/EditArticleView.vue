@@ -9,17 +9,18 @@
         <yk-button @click="submit(1)">发布</yk-button>
       </yk-space>
     </div>
-    <editor style="width: 1200px;" @editors="getEditorData">
-      <myforms :classify="0" @formData="getFormData" style="width: 820px;"></myforms>
+    <editor style="width: 1200px;" @editors="getEditorData" @get-from-data="getFormData" v-bind="$attrs">
+      <Myforms :classify="0" style="width: 820px;"></Myforms>
     </editor>
   </div>
 </template>
 
-<script setup lang="ts" name="EditGalleryView">
+<script setup lang="ts" name="EditArticleView">
 import editor from '../components/editor/editor.vue';
 import Myforms from '../components/forms/Myforms.vue';
 import HeadBar from '../components/bar/HeadBar.vue';
 import { useArticle } from '../hooks/article';
+import { emitter } from '../utils/eventBus';
 
 const {
   getFormData,
@@ -27,6 +28,10 @@ const {
   submit,
   nowMoment
 } = useArticle();
+
+emitter.on('get-form-data', (data) => {
+  getFormData(data);
+});
 
 </script>
 

@@ -46,15 +46,18 @@
 </template>
 
 <script setup lang="ts" name="Myforms">
-import { ref,onMounted,computed,watch } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useSubset } from '../../hooks/subset';
 import { useLabel } from '../../hooks/label';
 import { useSubsetStore } from '../../store/subsetStore';
-import { baseUrl,baseImgPath } from '../../utils/env';
+import { baseUrl, baseImgPath } from '../../utils/env';
 import { useCode } from '../../hooks/code';
+import { emitter } from '../../utils/eventBus';
 
-const { getSubset } = useSubset();
-const { getLabel,label,inputValue,confirm } = useLabel();
+const emits = defineEmits(['nowSubset','get-form-data']);
+
+const { getSubset } = useSubset(emits);
+const { getLabel, label, inputValue, confirm } = useLabel();
 const subsetStore = useSubsetStore();
 const { tackleCode } = useCode();
 
@@ -63,10 +66,7 @@ const props = defineProps({
     default: 0, //0是文章，1是图库
     type: Number
   }
-})
-
-//发送数据
-const emits = defineEmits(['formData'])
+});
 
 const formData = ref<any>({
   title: "",
@@ -75,7 +75,7 @@ const formData = ref<any>({
   introduce: '',
   cover: '',
   classify: props.classify,
-})
+});
 
 //简介行数
 const raws = computed(() => {
@@ -83,42 +83,44 @@ const raws = computed(() => {
     return {
       minRows: 24,
       maxRows: 30,
-    }
+    };
   } else {
     return {
       minRows: 4,
       maxRows: 10,
-    }
+    };
   }
-})
+});
 
 //分类名称
 const subsetName = ref();
 
 //获取分类名称
 const subsetList = ref();
-// subsetList.value = subsetStore.data
 
 //下拉菜单选择分类
 const subsetSelect = (e: number) => {
-  formData.value.subset_id!=e;
-  for (let i = 0; i < subsetList.value.length; i++){
+  formData.value = {
+    ...formData.value,
+    subset_id: e
+  };
+  for (let i = 0; i < subsetList.value.length; i++) {
     if (e == subsetList.value[i].id) {
       subsetName.value = subsetList.value[i].name;
     }
   }
-}
+};
 
 //获取标签
 //可供选择的标签们
-const labelArr = ref<any[]>([])
+const labelArr = ref<any[]>([]);
 
 //标签弹窗
-const visible = ref<boolean>(false)
+const visible = ref<boolean>(false);
 //控制标签弹窗
 const showLabel = () => {
-  visible.value = true
-}
+  visible.value = true;
+};
 
 //新创建的标签  是从hooks导出的inputValue
 //回车增加标签
@@ -126,71 +128,92 @@ const addLabel = () => {
   if (inputValue.value && formData.value.label.length < 3) {
     //数据库中新增标签
     confirm();
-    formData.value.label.push(inputValue.value)
+    formData.value = {
+      ...formData.value,
+      label: [...formData.value.label, inputValue.value]
+    };
   }
-}
+};
 
 //选中标签
 const selectLabel = (e: string | number) => {
   if (formData.value.label.length < 3) {
-    formData.value.label.push(e)
+    formData.value = {
+      ...formData.value,
+      label: [...formData.value.label, e]
+    };
     labelArr.value = labelArr.value.filter((obj: number | string) => {
       return obj != e;
-    })
+    });
   }
-}
+};
 
 //删除标签
 const deleteLabel = (e: string | number) => {
   labelArr.value.unshift(e);
-  formData.value.label = formData.value.label.filter((obj: number | string) => {
-    return obj != e;
-  })
-}
+  formData.value = {
+    ...formData.value,
+    label: formData.value.label.filter((obj: number | string) => {
+      return obj != e;
+    })
+  };
+};
 
 //封面
-const uploadUrl = `${baseUrl}/upload`
-const fileUrl = ref<{name: string, url: string}[]>([])
+const uploadUrl = `${baseUrl}/upload`;
+const fileUrl = ref<{ name: string, url: string }[]>([]);
 
 //图片提交成功的回调
 const handleSuccess = (res: any) => {
   if (tackleCode(res.code)) {
-    let photoUrl = { name: res.data.file_name, url: baseImgPath + '/' + res.data.url }
-    fileUrl.value.push(photoUrl)
-    formData.value.cover = res.data.url
+    let photoUrl = { name: res.data.file_name, url: baseImgPath + '/' + res.data.url };
+    fileUrl.value.push(photoUrl);
+    formData.value = {
+      ...formData.value,
+      cover: res.data.url
+    };
   }
-}
+};
 
+// watch(
+//   () => formData.value,
+//   (e) => {
+//     emits('getFormData', e);
+//   },
+//   { deep: true } // 深度监听
+// );
+
+// 使用立即执行的watch来确保初始值也能触发
 watch(
-  () => formData.value,
-  (e) => {
-    emits('formData', e);
+  () => ({ ...formData.value }), // 创建一个新对象确保触发
+  (newVal) => {
+    emitter.emit('get-form-data', newVal); // 发送事件
   },
-  // {immediate: true}
-)
+  { deep: true, immediate: true }
+);
 
 watch(
   () => subsetStore.data,
   (e) => {
-    subsetList.value = e
+    subsetList.value = e;
   },
-  {immediate: true}
-)
+  { immediate: true }
+);
 
 watch(
   () => label.value,
   (e: any) => {
     for (let i = 0; i < e.length; i++) {
-      labelArr.value.push(e[i].label_name)
+      labelArr.value.push(e[i].label_name);
     }
   },
-  {immediate: true}
-)
+  { immediate: true }
+);
 
 onMounted(() => {
   getSubset(props.classify);
   getLabel();
-})
+});
 </script>
 
 <style lang="less" scoped>

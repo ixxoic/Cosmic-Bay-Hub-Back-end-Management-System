@@ -81,7 +81,7 @@ exports.getComment = async (req, res) => {
   await dbModel.getCommentPage(data.pageSize, data.nowPage).then(async (result) => {
     //如果需要查询评论总数
     if (data.count) {
-      let c = await dbModel.commentCount(-1)
+      let c = await dbModel.getCommentCount(-1)
       count = c[0].count;
     }
     if (result.length > 0) {
@@ -480,7 +480,7 @@ exports.deleteDiary = async (req, res) => {
 
 const { formatLocalDate } = require('../utils/moment');
 
-//新建文章/图库
+//图库
 exports.createArticle = async (req, res) => {
   let data = req.body.value;
   (function () {

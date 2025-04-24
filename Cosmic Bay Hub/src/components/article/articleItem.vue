@@ -11,7 +11,7 @@
         <div class="article-item_datas">
           <yk-space size="xl">
             <yk-text type="secondary">
-              {{ subsetStore.subsetName(props.data?.subsetId) }}
+              {{ subsetStore.subsetName(props.data?.subset_id) }}
               <yk-text type="secondary" v-if="props.data!.label!.length > 0">
                 /
                 <span v-for="item in props.data?.label" style="padding-right: 4px;">{{ item }}</span>
@@ -50,6 +50,7 @@ import { computed } from 'vue';
 import type { ArticleData } from '../../utils/interface';
 import { useSubsetStore } from '../../store/subsetStore';
 import { moment } from '../../utils/moment';
+import { baseImgPath } from '../../utils/env'
 
 //store
 const subsetStore = useSubsetStore();
@@ -66,7 +67,7 @@ const emits = defineEmits(["delete", "state"]);
 
 //拼接封面地址
 const cover = computed(() => {
-  return './src/assets/images/' + props.data?.cover
+  return baseImgPath + '/' + props.data?.cover
 })
 
 //删除文章

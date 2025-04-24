@@ -44,7 +44,7 @@ export interface LabelData {
 export interface ArticleData {
   id: number;
   title: string;
-  subsetId: number;
+  subset_id?: number;
   moment: Date;
   label?: string[];  //标签可以有多个
   introduce?: string; //简介

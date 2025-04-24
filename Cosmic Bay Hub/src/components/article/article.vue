@@ -4,31 +4,35 @@
       @delete="deleteArticle" @state="updateState">
     </articleItem>
     <div class="pagination">
-      <yk-pagination :total="count" size="m" @change="changePage"></yk-pagination>
+      <yk-pagination :total="count" size="m" @change="changePage" :default-page-size="props.pageSize"></yk-pagination>
     </div>
   </yk-space>
 </template>
 
 <script setup lang="ts" name="articleView">
-import { ref, onMounted,getCurrentInstance } from 'vue';
+import { onMounted, getCurrentInstance, watch } from 'vue';
 import articleItem from './articleItem.vue';
-import { mkarticle } from '../../mock/data';
-import type { ArticleData } from '../../utils/interface';
+import { useArticle } from '../../hooks/article';
+import { useUserStore } from '../../store/userStore';
+
+const userStore = useUserStore();
+
+const { getArticleData, articleList, count } = useArticle();
 
 const proxy:any = getCurrentInstance()?.proxy
 
 const props = defineProps({
   pageSize: {
     type: Number,
-    default: 6,
+    default: 3,
   },
   subsetId: {
-    type: Number,
+    type: [Number, String],
     default: -1,
   },
   state: {
-    type: Number,
-    default: 0,
+    type: [Number, String],
+    default: -1,
   },
   searchTerm: {
     type: String,
@@ -37,30 +41,13 @@ const props = defineProps({
 })
 
 const request = {
+  token: userStore.token,
   pageSize: props.pageSize,
   nowPage: 1,
   state: props.state,
   subsetId: props.subsetId,
   searchTerm: props.searchTerm,
   count: true,
-}
-
-
-//获取文章数据
-//文章
-const articleList = ref<ArticleData[]>([]);
-//文章总数
-const count = ref<number>(0);
-
-const getArticleData = (e: boolean) => {
-  if (e) {
-    count.value = mkarticle.count
-  }
-  let arr = mkarticle.list.slice(
-    (request.nowPage - 1) * request.pageSize,
-    request.nowPage * request.pageSize
-  )
-  articleList.value = [...arr]
 }
 
 //删除文章
@@ -89,11 +76,23 @@ const updateState = (e: any) => {
 //翻页
 const changePage = (e: number) => {
   request.nowPage = e;
-  getArticleData(false)   //翻页的时候没必要获取页数总数了
+  getArticleData(request)   //翻页的时候没必要获取页数总数了
 }
 
+watch(
+  props,()=>{
+    // console.log(props.state, props.subsetId)
+    //查询数据
+    request.nowPage = 1;
+    request.state = props.state;
+    request.subsetId = props.subsetId;
+
+    getArticleData(request)
+  }
+)
+
 onMounted(() => {
-  getArticleData(true)
+  getArticleData(request)
 })
 
 </script>

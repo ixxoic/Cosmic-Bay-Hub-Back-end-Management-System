@@ -7,6 +7,7 @@ const connection = mysql.createConnection({
   host: config.database.HOST,
   user: config.database.USER,
   password: config.database.PASSWORD,
+  charset: 'utf8mb4',
 })
 
 //直接链接

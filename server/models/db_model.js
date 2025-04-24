@@ -29,7 +29,7 @@ exports.getCommentPage = (pageSize, nowPage) => {
 }
 
 //查询评论总数
-exports.commentCount = (id) => {
+exports.getCommentCount = (id) => {
   let _sql;
   if (id == -1) {
     _sql = `select count(*) as count from comment;` //获取总的评论数量
