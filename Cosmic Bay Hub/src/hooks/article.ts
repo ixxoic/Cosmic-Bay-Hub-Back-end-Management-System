@@ -1,7 +1,7 @@
-import { ref, getCurrentInstance } from 'vue';
+import { ref, getCurrentInstance, onMounted } from 'vue';
 import { time } from '../utils/moment';
 import { useCode } from './code';
-import { createArticleApi, updateArticleApi, articleApi } from '../api';
+import { createArticleApi, updateArticleApi, articleApi, changeArticleStateApi, deleteArticleApi, gainArticleApi } from '../api';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '../store/userStore';
 import type { ArticleData } from '../utils/interface';
@@ -115,6 +115,81 @@ export function useArticle() {
     // articleList.value = [...arr]
   }
 
+  //修改文章发布状态
+  const updateState = (e: { id: number, state: number }) => {
+    const request = {
+      token: userStore.token,
+      articleId: e.id,
+      state: e.state,
+    }
+    changeArticleStateApi(request).then((res: any) => {
+      if (tackleCode(res.code)) {
+        const index = articleList.value.findIndex(item => item.id === e.id);
+        if (index !== -1) {
+          articleList.value[index].state = e.state;
+          proxy.$message({ type: 'primary', message: e.state === 0 ? '已撤销' : '发布成功' });
+        }
+      }
+    })
+  }
+
+  //删除文章
+  const deleteArticle = (id: number) => {
+    const request = {
+      token: userStore.token,
+      articleId: id,
+    }
+    deleteArticleApi(request).then((res: any) => {
+      if (tackleCode(res.code)) {
+        articleList.value = articleList.value.filter((obj: any) => {
+          return obj.id !== id
+        })
+        proxy.$message({ type: 'primary', message: '删除完成' });
+      }
+    })
+  }
+
+  //获取文章详情
+  const defaultArticle = ref()
+  const getArticleDetail = () => {
+    let request = {
+      token: userStore.token,
+      articleId: id.value,
+    }
+    gainArticleApi(request).then((res: any) => {
+      if (tackleCode(res.code)) {
+        //把用不上的字段删去
+        let Content = res.data.content
+        // let { id, views, moment, content, state, ...formData } = res.data
+        let formData = res.data
+        delete formData.id;
+        delete formData.views;
+        delete formData.moment;
+        delete formData.content;
+        delete formData.state;
+
+        //把标签拼接回数组
+        if (formData.label) {
+          formData.label = formData.label.split(',')
+        }
+
+        console.log('我是getArticleDetail(1),此时defaultArticle是', defaultArticle.value)
+
+        defaultArticle.value = { Content, formData }
+
+        console.log('我是getArticleDetail(2),此时defaultArticle是', defaultArticle.value)
+      }
+    })
+  }
+
+  //我们只将defaultArticle拿出去就好了，不把gainArticleDetail方法暴露出去了
+  onMounted(() => {
+    console.log('我是article.ts中的onMounted,此时的defaultArticle是', defaultArticle)
+    if (id.value) {
+      getArticleDetail()
+    }
+  })
+
   return {
     getFormData,
     getEditorData,
@@ -123,5 +198,9 @@ export function useArticle() {
     nowMoment,
     articleList,
     count,
+    id, //文章的id
+    updateState,
+    deleteArticle,
+    defaultArticle
   }
 }

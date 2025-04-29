@@ -66,3 +66,13 @@ export interface DiaryData {
   content: string;
   picture?: string[];
 }
+
+//表单数据
+export interface FormData {
+  title: string,
+  subset_id?: number,
+  label?: string[],
+  introduce?: string,
+  cover?: string,
+  classify?: number,
+}

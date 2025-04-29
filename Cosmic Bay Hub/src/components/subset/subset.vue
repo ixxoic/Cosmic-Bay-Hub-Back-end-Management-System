@@ -5,7 +5,7 @@
         @click="changeOption(-1,'all')">
         全部{{ subsetStore.count }}
       </div>
-      <div class="category_menu" v-for="item in state.data" :key="item.id"
+      <div class="category_menu" v-for="item in state" :key="item.id"
         :class="{'category_menu-selected': selected == item.id + 'state'}"
         @click="changeOption(item.id,'state')" v-if="props.classify == 0">
         {{ item.name }}{{ item.value }}
@@ -50,7 +50,6 @@
 
 <script setup lang="ts" name="subset">
 import { onMounted } from 'vue';
-import { state } from '../../mock/data';
 import subsetManage from './subsetManage.vue';
 import { useSubsetStore } from '../../store/subsetStore';
 import { useSubset } from '../../hooks/subset';
@@ -67,6 +66,8 @@ const {
   cancel,
   confirm,
   showModal,
+  getState,
+  state
 } = useSubset(emits);
 
 
@@ -81,6 +82,9 @@ const props = defineProps({
 
 onMounted(() => {
   getSubset(props.classify);
+  if (props.classify == 0) {
+    getState()
+  }
 })
 
 </script>

@@ -9,9 +9,10 @@
         <yk-button @click="submit(1)">发布</yk-button>
       </yk-space>
     </div>
-    <editor style="width: 1200px;" @editors="getEditorData" @get-from-data="getFormData" v-bind="$attrs">
-      <Myforms :classify="0" style="width: 820px;"></Myforms>
+    <editor style="width: 1200px;" @editors="getEditorData" @get-from-data="getFormData" :content="defaultArticle?.Content">
+      <Myforms :classify="0" style="width: 820px;" :form="defaultArticle?.formData" v-if="defaultArticle?.formData" :key="defaultArticle.formData.title"></Myforms>
     </editor>
+    <div>{{ defaultArticle?.formData }}</div>
   </div>
 </template>
 
@@ -21,17 +22,31 @@ import Myforms from '../components/forms/Myforms.vue';
 import HeadBar from '../components/bar/HeadBar.vue';
 import { useArticle } from '../hooks/article';
 import { emitter } from '../utils/eventBus';
+import { useRoute } from 'vue-router';
+import { onMounted } from 'vue';
+
+const route = useRoute()
 
 const {
   getFormData,
   getEditorData,
   submit,
-  nowMoment
+  nowMoment,
+  id,
+  defaultArticle
 } = useArticle();
+
+if (route.query.id) {
+  id.value = Number(route.query.id)
+}
 
 emitter.on('get-form-data', (data) => {
   getFormData(data);
 });
+
+onMounted(() => {
+  console.log('我是EditArticleView中的onMounted，此时的defaultArticle是',defaultArticle)
+})
 
 </script>
 

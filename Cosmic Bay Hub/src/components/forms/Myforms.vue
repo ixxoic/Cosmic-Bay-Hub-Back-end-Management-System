@@ -14,7 +14,7 @@
           <yk-tag v-for="(tag,index) in formData.label" :key="index" shape="round" closeable @close="deleteLabel(tag)">
             {{ tag }}
           </yk-tag>
-          <yk-text type="third" @click="showLabel" style="cursor: pointer; white-space: nowrap;" v-show="formData.label.length < 3">
+          <yk-text type="third" @click="showLabel" style="cursor: pointer; white-space: nowrap;" v-show="formData.label!.length < 3">
             插入标签
           </yk-text>
         </yk-space>
@@ -53,6 +53,7 @@ import { useSubsetStore } from '../../store/subsetStore';
 import { baseUrl, baseImgPath } from '../../utils/env';
 import { useCode } from '../../hooks/code';
 import { emitter } from '../../utils/eventBus';
+import type { FormData } from '../../utils/interface';
 
 const emits = defineEmits(['nowSubset','get-form-data']);
 
@@ -61,21 +62,34 @@ const { getLabel, label, inputValue, confirm } = useLabel();
 const subsetStore = useSubsetStore();
 const { tackleCode } = useCode();
 
-const props = defineProps({
-  classify: {
-    default: 0, //0是文章，1是图库
-    type: Number
-  }
-});
+type FormProps = {
+  classify: number,
+  form?: FormData
+}
 
-const formData = ref<any>({
-  title: "",
-  subset_id: undefined,
-  label: [],
-  introduce: '',
-  cover: '',
-  classify: props.classify,
-});
+const props = withDefaults(defineProps<FormProps>(), {
+  classify: 0,
+  form: () => ({
+    title: "",
+    subset_id: undefined,
+    label: [],
+    introduce: '',
+    cover: '',
+    classify: 0
+  })
+})
+
+// const props = defineProps({
+//   classify: {
+//     default: 0, //0是文章，1是图库
+//     type: Number
+//   }
+// });
+
+const formData = ref<FormData>({
+  ...props.form,
+  classify: props.classify
+})
 
 //简介行数
 const raws = computed(() => {
@@ -125,22 +139,23 @@ const showLabel = () => {
 //新创建的标签  是从hooks导出的inputValue
 //回车增加标签
 const addLabel = () => {
-  if (inputValue.value && formData.value.label.length < 3) {
+  if (inputValue.value && formData.value.label!.length < 3) {
     //数据库中新增标签
     confirm();
     formData.value = {
       ...formData.value,
-      label: [...formData.value.label, inputValue.value]
+      label: [...formData.value.label!, inputValue.value]
     };
   }
 };
 
-//选中标签
+//选择标签
 const selectLabel = (e: string | number) => {
-  if (formData.value.label.length < 3) {
+  const strValue = e.toString()
+  if (formData.value.label!.length < 3) {
     formData.value = {
       ...formData.value,
-      label: [...formData.value.label, e]
+      label: [...(formData.value.label || []), strValue]
     };
     labelArr.value = labelArr.value.filter((obj: number | string) => {
       return obj != e;
@@ -153,7 +168,7 @@ const deleteLabel = (e: string | number) => {
   labelArr.value.unshift(e);
   formData.value = {
     ...formData.value,
-    label: formData.value.label.filter((obj: number | string) => {
+    label: formData.value.label!.filter((obj: number | string) => {
       return obj != e;
     })
   };
@@ -210,9 +225,41 @@ watch(
   { immediate: true }
 );
 
+// 监听props变化
+watch(
+  () => props.form,
+  (newForm) => {
+    if (newForm) {
+      // 保留已修改的值，只更新来自props的新值
+      formData.value = {
+        ...newForm,
+        // 保留用户可能已经修改的值
+        ...formData.value,
+        // 确保classify正确
+        classify: props.classify
+      }
+
+      // 特殊处理可能需要覆盖的字段（如label）
+      if (newForm.label) {
+        formData.value.label = [...newForm.label]
+      }
+
+      if (formData.value.cover) {
+        let photoUrl = { name: '', url: baseImgPath + '/' + formData.value.cover }
+        fileUrl.value = [photoUrl]
+      }
+
+      console.log("我是Myforms中监视props.form输出的props.form",props.form)
+    }
+  },
+  { deep: true, immediate: true }
+)
+
 onMounted(() => {
   getSubset(props.classify);
   getLabel();
+  console.log("我是Myforms中onMounted输出的props.form",props.form)
+  console.log("我是Myforms中onMounted输出的formData",formData.value)
 });
 </script>
 

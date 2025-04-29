@@ -1,7 +1,7 @@
 import { ref, getCurrentInstance } from 'vue';
 import { useSubsetStore } from '../store/subsetStore';
 import { useUserStore } from '../store/userStore';
-import { addSubsetApi, subsetApi, deleteSubsetApi, updateSubsetApi } from '../api';
+import { addSubsetApi, subsetApi, deleteSubsetApi, updateSubsetApi, articleStateApi } from '../api';
 import { useCode } from '../hooks/code';
 
 const userStore = useUserStore();
@@ -124,6 +124,19 @@ export function useSubset(emits: any) {
     })
   }
 
+  //获取文章不同状态下的数量
+  const state = ref<{ id: number, name: string, value: number }[]>()
+  const getState = () => {
+    let request = {
+      token: userStore.token
+    }
+    articleStateApi(request).then((res: any) => {
+      if (tackleCode(res.code)) {
+        state.value = res.data
+      }
+    })
+  }
+
   return {
     inputValue,
     selected,
@@ -134,6 +147,8 @@ export function useSubset(emits: any) {
     confirm,
     showModal,
     deleteSubset,
-    updateSubset
+    updateSubset,
+    getState,
+    state
   }
 }

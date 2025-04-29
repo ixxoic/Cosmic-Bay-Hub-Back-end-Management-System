@@ -10,16 +10,14 @@
 </template>
 
 <script setup lang="ts" name="articleView">
-import { onMounted, getCurrentInstance, watch } from 'vue';
+import { onMounted, watch } from 'vue';
 import articleItem from './articleItem.vue';
 import { useArticle } from '../../hooks/article';
 import { useUserStore } from '../../store/userStore';
 
 const userStore = useUserStore();
 
-const { getArticleData, articleList, count } = useArticle();
-
-const proxy:any = getCurrentInstance()?.proxy
+const { getArticleData, articleList, count, updateState, deleteArticle } = useArticle();
 
 const props = defineProps({
   pageSize: {
@@ -52,26 +50,12 @@ const request = {
 
 //删除文章
 //这个参数是emits传过来的参数，不是上面获取的
-const deleteArticle = (e: number) => {
-  articleList.value = articleList.value.filter((obj: any) => {
-    return obj.id !== e
-  })
-  proxy.$message({ type: 'primary', message: '删除完成' });
-}
-//修改文章状态
-const updateState = (e: any) => {
-  articleList.value.filter((item: { id: number; state: number }) => {
-    if (item.id == e.id) {
-      item.state = e.state
-      if (e.state === 1) {
-        proxy.$message({ type: 'primary', message: '发布成功' });
-      }
-      else {
-        proxy.$message({ type: 'primary', message: '已撤回' });
-      }
-    }
-  })
-}
+// const deleteArticle = (e: number) => {
+//   articleList.value = articleList.value.filter((obj: any) => {
+//     return obj.id !== e
+//   })
+//   proxy.$message({ type: 'primary', message: '删除完成' });
+// }
 
 //翻页
 const changePage = (e: number) => {

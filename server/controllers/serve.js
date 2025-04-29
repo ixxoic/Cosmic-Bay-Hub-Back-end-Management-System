@@ -239,10 +239,12 @@ exports.articleStateCount = async (req, res) => {
   let message = [
     {
       id: 0,
+      name: '未发布',
       value: unpublish[0].count,
     },
     {
       id: 1,
+      name: '已发布',
       value: publish[0].count,
     }
   ]
@@ -499,10 +501,10 @@ exports.createArticle = async (req, res) => {
 //获取文章/图库用于修改
 exports.gainArticle = async (req, res) => {
   let data = req.body;
-  await dbModel.gainArticle(data.id).then((result) => {
+  await dbModel.gainArticle(data.articleId).then((result) => {
     res.send({
       code: 200,
-      data: result,
+      data: result[0],
     })
   })
 }

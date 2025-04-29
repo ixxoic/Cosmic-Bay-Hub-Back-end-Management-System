@@ -32,7 +32,7 @@
               <IconSendOutline @click="updateState(1)"/>
             </yk-tooltip>
             <yk-tooltip placement="top" title="编辑">
-              <IconFillOutline/>
+              <IconFillOutline @click="updateArticle"/>
             </yk-tooltip>
             <yk-popconfirm trigger="click" placement="topRight" title="确定删除" content="删除将不可恢复"
               @confirm="deleteArticle()">
@@ -51,6 +51,9 @@ import type { ArticleData } from '../../utils/interface';
 import { useSubsetStore } from '../../store/subsetStore';
 import { moment } from '../../utils/moment';
 import { baseImgPath } from '../../utils/env'
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 //store
 const subsetStore = useSubsetStore();
@@ -78,6 +81,16 @@ const deleteArticle = () => {
 //修改状态，传入的参数就是文章状态
 const updateState = (e: number) => {
   emits("state", { id: props.data?.id, state: e });
+}
+
+//修改文章
+const updateArticle = () => {
+  router.push({
+    path: "editarticle",
+    query: {
+      id: props.data!.id
+    }
+  })
 }
 
 </script>

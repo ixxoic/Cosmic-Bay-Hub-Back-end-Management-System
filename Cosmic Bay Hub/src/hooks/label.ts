@@ -11,7 +11,7 @@ const { tackleCode } = useCode();
 export function useLabel() {
 
   //新建标签内容
-  const inputValue = ref<number | string>()
+  const inputValue = ref<string>()
 
   //获取标签
   const label = ref<LabelData[]>([])

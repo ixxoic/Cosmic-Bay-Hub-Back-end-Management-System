@@ -64,6 +64,17 @@ export const updateArticleApi = (data: object) => fetch.post('/updateArticle', d
 //获取文章
 export const articleApi = (data: object) => fetch.post('/article', data)
 
+//获取文章状态
+export const articleStateApi = (data: object) => fetch.post('/articleStateCount', data)
+
+//文章发布/撤回 
+export const changeArticleStateApi = (data: object) => fetch.post('/changeArticleState', data)
+
+//删除文章
+export const deleteArticleApi = (data: object) => fetch.post('/deleteArticle', data)
+
+//获取文章/图库用于修改
+export const gainArticleApi = (data: object) => fetch.post('/gainArticle', data)
 
 
 

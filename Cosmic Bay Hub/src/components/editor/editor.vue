@@ -13,7 +13,7 @@
 import Myforms from '../forms/Myforms.vue'
 import './style.less' // 引入 css
 import { colors } from './colors'
-import { onBeforeUnmount, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import type { IToolbarConfig, IEditorConfig } from '@wangeditor/editor'
 import { uploadApi } from '../../api/index'
@@ -21,11 +21,20 @@ import { baseImgPath } from '../../utils/env'
 
 const emits = defineEmits(['editors'])
 
+const props = defineProps(["content"])
+
 // 编辑器实例，必须用 shallowRef
 const editorRef = shallowRef<any>()
 
   // 内容 HTML
 const valueHtml = ref()
+
+watch(
+  () => props.content,
+  (e) => {
+    valueHtml.value = e;
+  }
+)
 
 const mode = ref('default');
 
