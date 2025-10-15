@@ -43,7 +43,7 @@
       </yk-space>
     </yk-modal>
   </div>
-  <!-- <div>{{ props.form }}</div> -->
+  <div>{{ props.form }}</div>
 </template>
 
 <script setup lang="ts" name="Myforms">
