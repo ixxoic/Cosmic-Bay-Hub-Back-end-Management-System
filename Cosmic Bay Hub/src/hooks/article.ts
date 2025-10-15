@@ -36,14 +36,13 @@ export function useArticle() {
       let nowTime = new Date();
       nowMoment.value = time(nowTime);
     }
-    // console.log(formData.value)
+    console.log(formData.value)
     if (formData.value && formData.value.title && !id.value) {  //只有id不存在的时候才会新建（第一次保存）
       let value = {
         ...formData.value,
         ... {
           content: editorData.value,
           state: e,
-          classify: 0,
           moment: new Date(),
         }
       }
@@ -150,7 +149,7 @@ export function useArticle() {
   }
 
   //获取文章详情
-  const defaultArticle = ref()
+  const defaultArticle = ref()    //用一个容器来装我们获取到的文章详情
   const getArticleDetail = () => {
     let request = {
       token: userStore.token,
@@ -169,22 +168,18 @@ export function useArticle() {
         delete formData.state;
 
         //把标签拼接回数组
-        if (formData.label) {
-          formData.label = formData.label.split(',')
-        }
-
-        console.log('我是getArticleDetail(1),此时defaultArticle是', defaultArticle.value)
+        //无论是否有 label，都初始化为数组。否则之后子孙组件会继承undefined
+        formData.label = formData.label ? formData.label.split(',') : [];
 
         defaultArticle.value = { Content, formData }
-
-        console.log('我是getArticleDetail(2),此时defaultArticle是', defaultArticle.value)
       }
     })
   }
 
   //我们只将defaultArticle拿出去就好了，不把gainArticleDetail方法暴露出去了
+
+  //当前链接有文章id就立马触发获取文章详情的函数
   onMounted(() => {
-    console.log('我是article.ts中的onMounted,此时的defaultArticle是', defaultArticle)
     if (id.value) {
       getArticleDetail()
     }

@@ -14,9 +14,9 @@
           <yk-tag v-for="(tag,index) in formData.label" :key="index" shape="round" closeable @close="deleteLabel(tag)">
             {{ tag }}
           </yk-tag>
-          <yk-text type="third" @click="showLabel" style="cursor: pointer; white-space: nowrap;" v-show="formData.label!.length < 3">
-            插入标签
-          </yk-text>
+          <!-- <yk-text type="third" @click="showLabel" style="cursor: pointer; white-space: nowrap;" v-show="formData.label.length < 3"> -->
+            <!-- 插入标签 -->
+          <!-- </yk-text> -->
         </yk-space>
       </yk-space>
       <div :class="{ introduce: props.classify == 0 }">
@@ -43,6 +43,7 @@
       </yk-space>
     </yk-modal>
   </div>
+  <!-- <div>{{ props.form }}</div> -->
 </template>
 
 <script setup lang="ts" name="Myforms">
@@ -86,10 +87,22 @@ const props = withDefaults(defineProps<FormProps>(), {
 //   }
 // });
 
+//用prop.form初始化formData，确保初始值正确
 const formData = ref<FormData>({
-  ...props.form,
-  classify: props.classify
+  // 再定义 label：如果 props.form 有 label 就用它，否则用空数组
+  label: props.form.label ?? [],
+  classify: props.classify,
 })
+
+
+
+// const formData = ref<FormData>({
+//   title: "",
+//   subset_id: undefined,
+//   label: [],
+//   introduce: '',
+//   classify: props.classify
+// })
 
 //简介行数
 const raws = computed(() => {
@@ -140,39 +153,29 @@ const showLabel = () => {
 //回车增加标签
 const addLabel = () => {
   if (inputValue.value && formData.value.label!.length < 3) {
-    //数据库中新增标签
-    confirm();
-    formData.value = {
-      ...formData.value,
-      label: [...formData.value.label!, inputValue.value]
-    };
+    confirm()
+    formData.value.label?.push(inputValue.value)
   }
-};
+}
 
 //选择标签
-const selectLabel = (e: string | number) => {
+const selectLabel = (e: number | string) => {
   const strValue = e.toString()
   if (formData.value.label!.length < 3) {
-    formData.value = {
-      ...formData.value,
-      label: [...(formData.value.label || []), strValue]
-    };
+    formData.value.label!.push(strValue)
     labelArr.value = labelArr.value.filter((obj: number | string) => {
-      return obj != e;
-    });
+      return obj != e
+    })
   }
-};
+}
 
 //删除标签
-const deleteLabel = (e: string | number) => {
-  labelArr.value.unshift(e);
-  formData.value = {
-    ...formData.value,
-    label: formData.value.label!.filter((obj: number | string) => {
-      return obj != e;
-    })
-  };
-};
+const deleteLabel = (e: number | string) => {
+  labelArr.value.unshift(e)
+  formData.value.label = formData.value.label!.filter((obj: number | string) => {
+    return obj != e
+  })
+}
 
 //封面
 const uploadUrl = `${baseUrl}/upload`;
@@ -225,41 +228,21 @@ watch(
   { immediate: true }
 );
 
-// 监听props变化
 watch(
   () => props.form,
-  (newForm) => {
-    if (newForm) {
-      // 保留已修改的值，只更新来自props的新值
-      formData.value = {
-        ...newForm,
-        // 保留用户可能已经修改的值
-        ...formData.value,
-        // 确保classify正确
-        classify: props.classify
-      }
-
-      // 特殊处理可能需要覆盖的字段（如label）
-      if (newForm.label) {
-        formData.value.label = [...newForm.label]
-      }
-
-      if (formData.value.cover) {
-        let photoUrl = { name: '', url: baseImgPath + '/' + formData.value.cover }
-        fileUrl.value = [photoUrl]
-      }
-
-      console.log("我是Myforms中监视props.form输出的props.form",props.form)
-    }
+  (e) => {
+    formData.value = e;
   },
-  { deep: true, immediate: true }
+  {immediate: true}
 )
 
 onMounted(() => {
   getSubset(props.classify);
   getLabel();
-  console.log("我是Myforms中onMounted输出的props.form",props.form)
-  console.log("我是Myforms中onMounted输出的formData",formData.value)
+  console.log(props.form)
+  // if (props.form) {
+  //   formData.value = { ...props.form };
+  // }
 });
 </script>
 
@@ -328,5 +311,9 @@ onMounted(() => {
     width: 160px;
     height: 120px;
   }
+}
+
+.form[data-v-a6ab07fa] {
+  width: 820px;
 }
 </style>

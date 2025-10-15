@@ -3,10 +3,11 @@
     <Toolbar class="toolbar" :class="{'toolbar_fixed': top}" :editor="editorRef" :defaultConfig="toolbarConfig" :mode="mode"/>
   </yk-affix>
   <div class="editor_main">
-    <Myforms style="width: 820px" :classify="0"/>
+    <Myforms style="width: 820px" :classify="0" :form="props.form || {}"/>
     <Editor style="min-height: 500px; width: 820px; overflow-y: hidden;" v-model="valueHtml" 
     :defaultConfig="editorConfig" :mode="mode" @onCreated="handleCreated" @onChange="handleChange"/>
   </div>
+  <!-- <div>{{ props.form }}1111</div> -->
 </template>
 
 <script lang="ts" setup>
@@ -21,7 +22,7 @@ import { baseImgPath } from '../../utils/env'
 
 const emits = defineEmits(['editors'])
 
-const props = defineProps(["content"])
+const props = defineProps(["content", "form"])
 
 // 编辑器实例，必须用 shallowRef
 const editorRef = shallowRef<any>()

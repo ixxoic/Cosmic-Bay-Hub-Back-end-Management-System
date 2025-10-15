@@ -46,6 +46,7 @@ const request = {
   subsetId: props.subsetId,
   searchTerm: props.searchTerm,
   count: true,
+  classify: 0,
 }
 
 //删除文章

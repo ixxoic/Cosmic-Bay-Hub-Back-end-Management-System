@@ -512,11 +512,12 @@ exports.gainArticle = async (req, res) => {
 //修改文章/图库
 exports.updateArticle = async (req, res) => {
   let data = req.body;
-  (function () {
-    if (data.value.label) {
-      data.value.label = data.value.label.join(',');
-    }
-  })();
+  console.log(data)
+    (function () {
+      if (data.value.label) {
+        data.value.label = data.value.label.join(',');
+      }
+    })();
   await dbModel.updateArticle(data.id, data.value).then((result) => {
     res.send({
       code: 200,

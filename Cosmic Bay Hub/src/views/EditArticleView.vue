@@ -9,16 +9,16 @@
         <yk-button @click="submit(1)">发布</yk-button>
       </yk-space>
     </div>
-    <editor style="width: 1200px;" @editors="getEditorData" @get-from-data="getFormData" :content="defaultArticle?.Content">
-      <Myforms :classify="0" style="width: 820px;" :form="defaultArticle?.formData" v-if="defaultArticle?.formData" :key="defaultArticle.formData.title"></Myforms>
+    <editor style="width: 1200px;" @editors="getEditorData" @get-from-data="getFormData" :content="defaultArticle?.Content" :form="defaultArticle?.formData ?? {}">
+      <!-- <Myforms :classify="0" style="width: 820px;" :form="defaultArticle?.formData"  :key="defaultArticle.formData.title"></Myforms> -->
     </editor>
-    <div>{{ defaultArticle?.formData }}</div>
+    <!-- <div>{{ defaultArticle?.formData }}EEE</div> -->
   </div>
 </template>
 
 <script setup lang="ts" name="EditArticleView">
 import editor from '../components/editor/editor.vue';
-import Myforms from '../components/forms/Myforms.vue';
+// import Myforms from '../components/forms/Myforms.vue';
 import HeadBar from '../components/bar/HeadBar.vue';
 import { useArticle } from '../hooks/article';
 import { emitter } from '../utils/eventBus';
@@ -45,7 +45,7 @@ emitter.on('get-form-data', (data) => {
 });
 
 onMounted(() => {
-  console.log('我是EditArticleView中的onMounted，此时的defaultArticle是',defaultArticle)
+  // console.log('语句7，我是EditArticleView中的onMounted，此时的defaultArticle是',defaultArticle.value)
 })
 
 </script>

@@ -69,9 +69,9 @@ export interface DiaryData {
 
 //表单数据
 export interface FormData {
-  title: string,
+  title?: string,
   subset_id?: number,
-  label?: string[],
+  label: string[],
   introduce?: string,
   cover?: string,
   classify?: number,
