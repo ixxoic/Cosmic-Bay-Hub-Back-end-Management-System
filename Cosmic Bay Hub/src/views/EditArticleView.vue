@@ -2,7 +2,11 @@
   <HeadBar></HeadBar>
   <div class="edit-gallery">
     <div class="edit-gallery_topbar">
-      <p class="edit-gallery_topbar-title">新建博客文章</p>
+      <!-- <p class="edit-gallery_topbar-title">新建博客文章</p> -->
+       <!-- 动态标题：根据isUpdate的值切换显示文本 -->
+      <p class="edit-gallery_topbar-title" @click="backHome">
+        {{ isUpdate ? '编辑博客文章' : '新建博客文章' }}
+      </p>
       <yk-space align="center">
         <yk-text type="secondary" v-show="nowMoment">{{ nowMoment }}保存</yk-text>
         <yk-button type="secondary" @click="submit(0)">保存</yk-button>
@@ -17,15 +21,17 @@
 </template>
 
 <script setup lang="ts" name="EditArticleView">
+import {ref} from 'vue'
 import editor from '../components/editor/editor.vue';
 // import Myforms from '../components/forms/Myforms.vue';
 import HeadBar from '../components/bar/HeadBar.vue';
 import { useArticle } from '../hooks/article';
 import { emitter } from '../utils/eventBus';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { onMounted } from 'vue';
 
 const route = useRoute()
+const router = useRouter()
 
 const {
   getFormData,
@@ -36,8 +42,22 @@ const {
   defaultArticle
 } = useArticle();
 
+let isUpdate = ref<boolean>(false);
+
 if (route.query.id) {
   id.value = Number(route.query.id)
+  isUpdate.value = true;
+}
+
+//返回总览或者文章列表
+const backHome = () => {
+  if (isUpdate) {
+    router.push('/article')
+  }
+  else {
+    router.push('/')
+  }
+  
 }
 
 emitter.on('get-form-data', (data) => {
@@ -71,6 +91,7 @@ onMounted(() => {
       font-size: @size-xl;
       line-height: 1.34;
       font-weight: 600;
+      cursor: pointer;
     }
   }
 

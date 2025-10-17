@@ -417,7 +417,7 @@ exports.deleteFile = async (req, res) => {
   let data = req.body;
   await dbModel.deleteFile(data.filesId).then(async () => {
     //处理文件真实的删除
-    mkdir.delFiles(data.fileUrl)
+    mkdir.delFiles(data.filesUrl)
     res.send({
       code: 200,
     })
@@ -512,12 +512,11 @@ exports.gainArticle = async (req, res) => {
 //修改文章/图库
 exports.updateArticle = async (req, res) => {
   let data = req.body;
-  console.log(data)
-    (function () {
-      if (data.value.label) {
-        data.value.label = data.value.label.join(',');
-      }
-    })();
+  (function () {
+    if (data.value.label) {
+      data.value.label = data.value.label.join(',');
+    }
+  })();
   await dbModel.updateArticle(data.id, data.value).then((result) => {
     res.send({
       code: 200,

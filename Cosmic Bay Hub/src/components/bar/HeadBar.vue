@@ -25,7 +25,7 @@ import { message } from '../reply/index';
 import { isRegisterApi,notReadMessageApi } from '../../api';
 import { useCode } from '../../hooks/code';
 import { useUserStore } from '../../store/userStore';
-import { useStore } from '@yike-design/ui/es/components/table/src/store';
+// import { useStore } from '@yike-design/ui/es/components/table/src/store';
 
 const active = ref<boolean>(false)
 

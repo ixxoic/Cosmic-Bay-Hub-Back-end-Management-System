@@ -76,6 +76,9 @@ export const deleteArticleApi = (data: object) => fetch.post('/deleteArticle', d
 //获取文章/图库用于修改
 export const gainArticleApi = (data: object) => fetch.post('/gainArticle', data)
 
+//删除文件
+export const deleteFileApi = (data: object) => fetch.post('/deleteFile', data)
+
 
 
 

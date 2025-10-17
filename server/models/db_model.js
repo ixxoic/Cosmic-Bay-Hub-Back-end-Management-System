@@ -313,7 +313,15 @@ exports.gainArticle = (id) => {
 
 //修改文章/图库
 exports.updateArticle = (id, value) => {
-  let _sql = `update article set ? where id="${id}";`
+  if (!id || isNaN(Number(id))) {
+    throw new Error("文章ID不存在或格式错误")
+  }
+  //确保id是数字类型
+  const articleId = Number(id) || 0;
+  if (!articleId || isNaN(Number(articleId))) {
+    throw new Error("文章ID还是不存在或格式错误")
+  }
+  let _sql = `update article set ? where id="${articleId}";`
   return db.query2(_sql, value)
 }
 

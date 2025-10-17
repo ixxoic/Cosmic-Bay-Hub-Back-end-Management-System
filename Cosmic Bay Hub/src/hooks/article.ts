@@ -28,6 +28,13 @@ export function useArticle() {
     editorData.value = e;
   }
 
+  //收取cover封面
+  const cover = ref();
+  const coverData = (e: any) => {
+    console.log(e)
+    cover.value = e;
+  }
+
   //发布文章
   const router = useRouter();
   const nowMoment = ref();
@@ -74,7 +81,8 @@ export function useArticle() {
       }
       let request = {
         token: userStore.token,
-        value: value
+        value: value,
+        id: id.value
       }
       updateArticleApi(request).then((res: any) => {
         // console.log("到这了，我是更新")
@@ -123,7 +131,7 @@ export function useArticle() {
     }
     changeArticleStateApi(request).then((res: any) => {
       if (tackleCode(res.code)) {
-        const index = articleList.value.findIndex(item => item.id === e.id);
+        const index = articleList.value.findIndex((item: any) => item.id === e.id);
         if (index !== -1) {
           articleList.value[index].state = e.state;
           proxy.$message({ type: 'primary', message: e.state === 0 ? '已撤销' : '发布成功' });
@@ -196,6 +204,7 @@ export function useArticle() {
     id, //文章的id
     updateState,
     deleteArticle,
-    defaultArticle
+    defaultArticle,
+    coverData   //获取图库的封面
   }
 }

@@ -43,7 +43,7 @@
       </yk-space>
     </yk-modal>
   </div>
-  <div>{{ props.form }}</div>
+  <!-- <div>{{ props.form }}</div> -->
 </template>
 
 <script setup lang="ts" name="Myforms">
@@ -131,12 +131,17 @@ const subsetSelect = (e: number) => {
     ...formData.value,
     subset_id: e
   };
+  nowSubset(e);
+};
+
+//获取当前分类
+const nowSubset = (e: number) => {
   for (let i = 0; i < subsetList.value.length; i++) {
     if (e == subsetList.value[i].id) {
       subsetName.value = subsetList.value[i].name;
     }
   }
-};
+}
 
 //获取标签
 //可供选择的标签们
@@ -159,7 +164,7 @@ const addLabel = () => {
 }
 
 //选择标签
-const selectLabel = (e: number | string) => {
+const selectLabel = (e: string) => {
   const strValue = e.toString()
   if (formData.value.label!.length < 3) {
     formData.value.label!.push(strValue)
@@ -170,7 +175,7 @@ const selectLabel = (e: number | string) => {
 }
 
 //删除标签
-const deleteLabel = (e: number | string) => {
+const deleteLabel = (e: string) => {
   labelArr.value.unshift(e)
   formData.value.label = formData.value.label!.filter((obj: number | string) => {
     return obj != e
@@ -214,6 +219,9 @@ watch(
   () => subsetStore.data,
   (e) => {
     subsetList.value = e;
+    if (formData.value.subset_id) {
+      nowSubset(formData.value.subset_id)
+    }
   },
   { immediate: true }
 );
@@ -232,6 +240,13 @@ watch(
   () => props.form,
   (e) => {
     formData.value = e;
+    if (formData.value.cover) {
+      let photoUrl = { name: '', url: baseImgPath + '/' + formData.value.cover }
+      fileUrl.value = [photoUrl]
+    }
+    if (formData.value.subset_id && subsetList.value) {
+      nowSubset(formData.value.subset_id)
+    }
   },
   {immediate: true}
 )
@@ -315,5 +330,9 @@ onMounted(() => {
 
 .form[data-v-a6ab07fa] {
   width: 820px;
+}
+
+.form_title[data-v-a6ab07fa] {
+  width: 600px;
 }
 </style>

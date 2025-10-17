@@ -12,8 +12,9 @@
     "esModuleInterop": true,
     "verbatimModuleSyntax": true,
     "types": [
-      "node"
-    ]
+      "node",
+      "vue"
+    ],
+    "strict": true,
   },
-  "strict": false,
 }

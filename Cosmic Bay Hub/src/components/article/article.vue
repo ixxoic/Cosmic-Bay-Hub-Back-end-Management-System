@@ -38,6 +38,8 @@ const props = defineProps({
   }
 })
 
+//如果classify是0搜索获取到的就是摄影图库
+//如果是1就是博客文章
 const request = {
   token: userStore.token,
   pageSize: props.pageSize,
