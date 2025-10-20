@@ -15,14 +15,17 @@
 </template>
 
 <script setup lang="ts" name="editGallery">
-import { ref,onMounted } from 'vue';
+import { ref,onMounted, watch } from 'vue';
 // import { mkphotos } from '../../mock/data';
 import { baseUrl,baseImgPath } from '../../utils/env';
 import { useCode } from '../../hooks/code';
 import type { FileData } from '../../utils/interface';
 import { useFile } from '../../hooks/file';
 
-const {tackleCode} = useCode()
+const { tackleCode } = useCode()
+
+//接收EditGalleryView传过来的用来回显的数据
+const props = defineProps(["content","cover"])
 
 const emits = defineEmits(["cover","editors"])
 
@@ -69,8 +72,10 @@ const handleSuccess = (res: { code: number; data:FileData}) => {
       id: res.data.id,
       url: res.data.url
     }
+    console.log(photo)
+    console.log(fileList.value)
     fileList.value.push(photo)
-    emits("editors", fileList.value)    //???
+    emits("editors", JSON.stringify(fileList.value))
     //如果当前没有封面，我们要迅速的把这一张定为封面
     if (coverIndex.value == -1) {
       coverIndex.value = res.data.id
@@ -79,6 +84,43 @@ const handleSuccess = (res: { code: number; data:FileData}) => {
     }
   }
 }
+
+watch(
+  () => props.content,
+  (e) => {
+    const parsedContent = typeof e === 'string' ? JSON.parse(e) : e;
+    fileList.value = parsedContent
+    emits("editors", JSON.stringify(fileList.value))
+    // try {
+    //   // 3. 若 e 是字符串，则解析为数组；若已是数组，则直接使用
+    //   const parsedContent = typeof e === 'string' ? JSON.parse(e) : e;
+      
+    //   // 4. 验证解析结果是否为数组，且元素是包含 id 和 url 的对象
+    //   if (Array.isArray(parsedContent)) {
+    //     // 过滤无效元素（确保每个元素有 id 和 url）
+    //     fileList.value = parsedContent
+    //     console.log("解析成功，过滤后的数据：", fileList.value);
+    //   } else {
+    //     console.warn("content 解析后不是数组，设为空数组");
+    //     fileList.value = [];
+    //   }
+    // } catch (error) {
+    //   console.error("JSON 解析失败：", error);
+    //   fileList.value = []; // 解析失败时兜底
+    // }
+
+    if (props.cover) {
+      for (let i = 0; i < fileList.value.length; i++) {
+        if (props.cover == fileList.value[i].url) {
+          coverIndex.value = fileList.value[i].id
+          emits("cover", fileList.value[i].url)
+        }
+      }
+    }
+  },
+  {immediate: true}
+)
+
 
 onMounted(() => {
   // getPhotos();

@@ -3,36 +3,38 @@
     <div class="gallery_content">
       <div class="gallery_content_files">
         <galleryItem v-for="item in articleList" :data="item" :key="item.id"
-          @delete="deleteArticle" @state="updateState">
-        </galleryItem>
+          @delete="deleteArticle" @state="updateState" :searchTerm="props.searchTerm">
+        </galleryItem> 
       </div>
     </div>
-    <div class="pagination">
-      <yk-pagination :total="count" size="m" @change="changePage"></yk-pagination>
+    <div class="pagination" v-show="count/props.pageSize > 1">
+      <yk-pagination :total="count" size="m" @change="changePage" :default-page-size="props.pageSize"></yk-pagination>
+    </div> 
+    <div class="empty" v-show="count==0">
+      <yk-empty description="没有对应内容" type="secondary" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts" name="galleryView">
-import { ref, onMounted, getCurrentInstance } from 'vue';
-import { mkgallery } from '../../mock/data';
-import type { ArticleData } from '../../utils/interface';
+import { onMounted, watch } from 'vue';
 import galleryItem from './galleryItem.vue';
 
-const proxy:any = getCurrentInstance()?.proxy
+import { useArticle } from '../../hooks/article';
+import { useUserStore } from '../../store/userStore';
+
+const userStore = useUserStore();
+
+const { getArticleData, articleList, count, updateState, deleteArticle } = useArticle();
 
 const props = defineProps({
   pageSize: {
     type: Number,
-    default: 6,
+    default: 4,
   },
   subsetId: {
-    type: Number,
-    default: -1,
-  },
-  state: {
-    type: Number,
-    default: 0,
+    type: [Number, String],
+    default: "",
   },
   searchTerm: {
     type: String,
@@ -40,64 +42,47 @@ const props = defineProps({
   }
 })
 
+//如果classify是0搜索获取到的就是摄影图库
+//如果是1就是博客文章
 const request = {
+  token: userStore.token,
   pageSize: props.pageSize,
   nowPage: 1,
-  state: props.state,
+  state: -1,
   subsetId: props.subsetId,
-  searchTerm: props.searchTerm,
+  serchTerm: props.searchTerm,
   count: true,
-}
-
-
-//获取文章数据
-//文章
-const articleList = ref<ArticleData[]>([]);
-//文章总数
-const count = ref<number>(0);
-
-const getArticleData = (e: boolean) => {
-  if (e) {
-    count.value = mkgallery.count
-  }
-  let arr = mkgallery.list.slice(
-    (request.nowPage - 1) * request.pageSize,
-    request.nowPage * request.pageSize
-  )
-  articleList.value = [...arr]
+  classify: 1,
 }
 
 //删除文章
 //这个参数是emits传过来的参数，不是上面获取的
-const deleteArticle = (e: number) => {
-  articleList.value = articleList.value.filter((obj: any) => {
-    return obj.id !== e
-  })
-  proxy.$message({ type: 'primary', message: '删除完成' });
-}
-//修改文章状态
-const updateState = (e: any) => {
-  articleList.value.filter((item: { id: number; state: number }) => {
-    if (item.id == e.id) {
-      item.state = e.state
-      if (e.state === 1) {
-        proxy.$message({ type: 'primary', message: '发布成功' });
-      }
-      else {
-        proxy.$message({ type: 'primary', message: '已撤回' });
-      }
-    }
-  })
-}
+// const deleteArticle = (e: number) => {
+//   articleList.value = articleList.value.filter((obj: any) => {
+//     return obj.id !== e
+//   })
+//   proxy.$message({ type: 'primary', message: '删除完成' });
+// }
 
 //翻页
 const changePage = (e: number) => {
   request.nowPage = e;
-  getArticleData(false)   //翻页的时候没必要获取页数总数了
+  getArticleData(request)   //翻页的时候没必要获取页数总数了
 }
 
+watch(
+  props,()=>{
+    // console.log(props.state, props.subsetId)
+    //查询数据
+    request.nowPage = 1;
+    request.subsetId = props.subsetId;
+    request.serchTerm = props.searchTerm
+    getArticleData(request)
+  }
+)
+
 onMounted(() => {
-  getArticleData(true)
+  getArticleData(request)
 })
 
 </script>
@@ -128,6 +113,13 @@ onMounted(() => {
       align-items: center;
       justify-content: flex-end;
       width: 100%;  
+  }
+
+  .empty {
+    height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 }
 </style>

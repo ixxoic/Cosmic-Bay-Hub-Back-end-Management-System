@@ -53,17 +53,17 @@ export interface ArticleData {
   state: number; //状态 0未发布 1已发布
   comment: number;
   praise: number; //点赞次数
-  content?: string | string[];
+  content?: string;
 }
 
 //日记
 export interface DiaryData {
-  id: number;
-  title: string;
-  moment: Date;
-  weatherId: number;
-  moodId: number;
-  content: string;
+  id?: number;
+  title?: string;
+  moment?: Date;
+  weather_id: number;
+  mood: number;
+  content?: string;
   picture?: string[];
 }
 

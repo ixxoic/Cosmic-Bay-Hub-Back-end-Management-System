@@ -51,7 +51,6 @@ const getDiaryData = (e: boolean) => {
     request.nowPage * request.pageSize
   )
   diaryList.value = [...arr]
-  console.log(diaryList.value);
 }
 
 //删除日记

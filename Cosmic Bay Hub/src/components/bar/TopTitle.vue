@@ -3,7 +3,7 @@
     <yk-title :level="3" style="margin: 0; line-height: 36px;">{{ props.name }}</yk-title>
     <slot name="custom"></slot>
     <yk-space size="s" v-if="isSearch">
-      <yk-button type="secondary" v-show="SearchData" @click="cancleSearch"></yk-button>
+      <yk-button type="secondary" v-show="SearchData" @click="cancleSearch">取消搜索</yk-button>
       <yk-input-search style="width: 320px;" placeholder="请输入..." v-model="SearchData">
         <template #suffix>
           <yk-button type="secondary" @click="search">

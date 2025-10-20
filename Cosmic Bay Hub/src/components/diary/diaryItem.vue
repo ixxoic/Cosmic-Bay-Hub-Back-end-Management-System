@@ -5,7 +5,8 @@
         <yk-space dir="vertical" :size="4">
           <p class="diary-item_title">
             {{ props.data?.title }}
-            <img :src="'./src/assets/' + weathers[props.data?.weatherId!].icon" alt="">
+            <img :src="'./src/assets/' + weathers[props.data?.weather_id!].icon" alt="">
+            <img :src="'./src/assets/' + moods[props.data?.mood!].icon" alt="">
           </p>
           <yk-text type="third">{{ momentl(props.data?.moment!) }}</yk-text>
         </yk-space>
@@ -27,6 +28,7 @@ import { computed } from 'vue';
 import type { DiaryData } from '../../utils/interface';
 import { momentl } from '../../utils/moment';
 import { weathers } from '../../utils/weather';
+import { moods } from '../../utils/moods';
 
 //接收父组件传来的props
 type diaryItemProps = {

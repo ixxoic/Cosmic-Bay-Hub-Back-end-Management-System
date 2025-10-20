@@ -6,13 +6,13 @@
         <p class="article-item_unpublish" v-if="props.data?.state === 0">未发布</p>
       </div>
       <div style="width: 100%;">
-        <p class="article-item_title">{{ props.data?.title }}</p>
-        <p class="article-item_introduce">{{ props.data?.introduce }}</p>
+        <p class="article-item_title" v-html="title"></p>
+        <p class="article-item_introduce" v-html="introduce"></p>
         <div class="article-item_datas">
           <yk-space size="xl">
             <yk-text type="secondary">
               {{ subsetStore.subsetName(props.data?.subset_id) }}
-              <yk-text type="secondary" v-if="props.data!.label!.length > 0">
+              <yk-text type="secondary" v-if="props.data!.label">
                 /
                 <span v-for="item in props.data?.label" style="padding-right: 4px;">{{ item }}</span>
               </yk-text>
@@ -46,12 +46,13 @@
 </template>
 
 <script setup lang="ts" name="articleItem">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { ArticleData } from '../../utils/interface';
 import { useSubsetStore } from '../../store/subsetStore';
 import { moment } from '../../utils/moment';
 import { baseImgPath } from '../../utils/env'
 import { useRouter } from 'vue-router';
+import { highlightKeywords } from '../../utils/highlight';
 
 const router = useRouter();
 
@@ -60,7 +61,8 @@ const subsetStore = useSubsetStore();
 
 //接收父组件传来的props
 type ArticleItemProps = {
-  data?: ArticleData
+  data?: ArticleData;
+  searchTerm?: string;
 }
 
 const props = withDefaults(defineProps<ArticleItemProps>(), {
@@ -93,6 +95,23 @@ const updateArticle = () => {
   })
 }
 
+//高亮标题和简介
+const introduce = ref(props.data?.introduce)
+const title = ref(props.data?.title)
+const highlight = (key?: string) => {
+  if (props.data?.introduce) {
+    introduce.value = highlightKeywords(props.data?.introduce, key)
+  }
+  title.value = highlightKeywords(props.data?.title!, key)
+}
+
+
+watch(
+  () => props.searchTerm,
+  (e) => {
+    highlight(e)
+  }
+)
 </script>
 
 <style lang="less" scoped>

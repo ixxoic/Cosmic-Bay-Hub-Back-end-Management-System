@@ -251,8 +251,8 @@ export const mkdiary = Mock.mock({
       "id|+1": 0,
       "title": "@ctitle(4,12)",
       "moment": "@datetime()",
-      "weatherId|0-7": 0,
-      "moodId|0-7": 0,
+      "weather_id|0-7": 0,
+      "mood|0-7": 0,
       "content": "@cparagraph(2,10)",
       "picture|1": photoarr,
     }

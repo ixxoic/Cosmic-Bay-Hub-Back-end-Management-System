@@ -95,7 +95,7 @@ exports.getArticlePage = (pageSize, nowPage, state, subsetId, serchTerm, classif
   } else if (subsetId > -1 && typeof subsetId == 'number') {
     sql = `select * from article where subset_id="${subsetId}" and classify="${classify}" order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
   } else if (typeof subsetId == 'string') {
-    sql = `select * from article where subset_id not in ("${subsetId}") and classify="${classify}" order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
+    sql = `select * from article where subset_id is null and classify="${classify} or subset_id not in (${subsetId})" order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
   } else if (state > -1) {
     sql = `select * from article where state="${state}" and classify=0 order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
   } else {
@@ -112,7 +112,7 @@ exports.articleCount = (state, subsetId, serchTerm, classify) => {
   } else if (subsetId > -1 && typeof subsetId == 'number') {
     sql = `select count(*) as count from article where subset_id="${subsetId}" and classify="${classify}";`
   } else if (typeof subsetId == 'string') {
-    sql = `select count(*) as count from article where subset_id not in ("${subsetId}") and classify="${classify}";`
+    sql = `select count(*) as count from article where subset_id is null and classify="${classify} or subset_id not in (${subsetId})";`
   } else if (state > -1) {
     sql = `select count(*) as count from article where state="${state}" and classify=0;`  //这里写死是因为只有文章会有未发布已发布状态
   } else {

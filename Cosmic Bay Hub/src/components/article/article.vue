@@ -1,12 +1,15 @@
 <template>
   <yk-space dir="vertical" style="width: 100%;" size="xl">
     <articleItem v-for="item in articleList" :data="item" :key="item.id"
-      @delete="deleteArticle" @state="updateState">
+      @delete="deleteArticle" @state="updateState" :searchTerm="props.searchTerm">
     </articleItem>
-    <div class="pagination">
+    <div class="pagination" v-show="count/props.pageSize > 1">
       <yk-pagination :total="count" size="m" @change="changePage" :default-page-size="props.pageSize"></yk-pagination>
     </div>
   </yk-space>
+  <div class="empty" v-show="count==0">
+    <yk-empty description="没有对应内容" type="secondary" />
+  </div>
 </template>
 
 <script setup lang="ts" name="articleView">
@@ -46,7 +49,7 @@ const request = {
   nowPage: 1,
   state: props.state,
   subsetId: props.subsetId,
-  searchTerm: props.searchTerm,
+  serchTerm: props.searchTerm,
   count: true,
   classify: 0,
 }
@@ -68,11 +71,11 @@ const changePage = (e: number) => {
 
 watch(
   props,()=>{
-    // console.log(props.state, props.subsetId)
     //查询数据
     request.nowPage = 1;
     request.state = props.state;
     request.subsetId = props.subsetId;
+    request.serchTerm = props.searchTerm
 
     getArticleData(request)
   }
@@ -93,4 +96,11 @@ onMounted(() => {
       justify-content: flex-end;
       width: 100%;  
     }
+
+  .empty {
+    height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 </style>

@@ -7,20 +7,20 @@
         </div>
         <yk-space :size="2">
           <div class="gallery-item_image-left img-div">
-            <yk-image :src="'./src/assets/images/' + props.data?.content![0]" width="78" height="78" :is-lazy="true" 
-            :preview="false" fit="cover" v-if="props.data?.content![0]"/>
+            <yk-image :src="baseImgPath + '/' + content[1].url" width="78" height="78" :is-lazy="true" 
+            :preview="false" fit="cover" v-if="content[1]"/>
           </div>
           <div class="gallery-item_image-center img-div">
-            <yk-image :src="'./src/assets/images/' + props.data?.content![1]" width="78" height="78" :is-lazy="true" 
-            :preview="false" fit="cover" v-if="props.data?.content![1]"/>
+            <yk-image :src="baseImgPath + '/' + content[2].url" width="78" height="78" :is-lazy="true" 
+            :preview="false" fit="cover" v-if="content[2]"/>
           </div>
           <div class="gallery-item_image-right img-div">
-            <yk-image :src="'./src/assets/images/' + props.data?.content![2]" width="78" height="78" :is-lazy="true" 
-            :preview="false" fit="cover" v-if="props.data?.content![2]"/>
+            <yk-image :src="baseImgPath + '/' + content[3].url" width="78" height="78" :is-lazy="true" 
+            :preview="false" fit="cover" v-if="content[3]"/>
           </div>
         </yk-space>
         <yk-space class="gallery-item_control" :size="4">
-          <IconFillOutline/>
+          <IconFillOutline @click="updateGallery"/>
           <yk-popconfirm trigger="click" placement="topRight" title="确定删除" content="删除将不可恢复"
             @confirm="deletegallery()">
             <IconDeleteOutline/>
@@ -28,7 +28,7 @@
         </yk-space>
       </div>
       <div style="width: 100%;">
-        <p class="gallery-item_title">{{ props.data?.title }}</p>
+        <p class="gallery-item_title" v-html="title"></p>
         <div class="gallery-item_datas">
           <yk-space size="xl">
             <yk-space>
@@ -44,13 +44,19 @@
 </template>
 
 <script setup lang="ts" name="galleryItem">
-import { computed } from 'vue';
+import { computed, ref,watch } from 'vue';
 import type { ArticleData } from '../../utils/interface';
 import { moment } from '../../utils/moment';
+import { baseImgPath } from '../../utils/env';
+import { useRouter } from 'vue-router';
+import { highlightKeywords } from '../../utils/highlight';
+
+const router = useRouter();
 
 //接收父组件传来的props
 type galleryItemProps = {
-  data?: ArticleData
+  data?: ArticleData;
+  searchTerm?: string;
 }
 
 const props = withDefaults(defineProps<galleryItemProps>(), {
@@ -60,13 +66,52 @@ const emits = defineEmits(["delete", "state"]);
 
 //拼接封面地址
 const cover = computed(() => {
-  return './src/assets/images/' + props.data?.cover
+  return baseImgPath + '/' + props.data?.cover
 })
 
-//删除文章
+//解码图片数组
+const content = computed(() => {
+  if (props.data?.content) {
+    // 直接解析完整的 JSON 数组字符串
+    //如果是嵌套数组，则取内层数组
+      const cont = props.data.content.split(" ").map(obj => JSON.parse(obj));
+      // 判断是否为嵌套数组（外层数组长度为1，且元素是数组）
+      if (cont.length === 1 && Array.isArray(cont[0])) {
+        return cont[0]; // 取内层数组
+      }
+      return cont;
+  } else {
+    return ""
+  }
+})
+
+//删除图库
 const deletegallery = () => {
-  emits("delete", props.data?.id);
+  emits("delete", props.data!.id);
 }
+
+//修改图库
+const updateGallery = () => {
+  router.push({
+    path: "editgallery",
+    query: {
+      id: props.data!.id
+    }
+  })
+}
+
+//高亮标题
+const title = ref(props.data?.title)
+const highlight = (key?: string) => {
+  title.value = highlightKeywords(props.data?.title!, key)
+}
+
+watch(
+  () => props.searchTerm,
+  (e) => {
+    highlight(e)
+  }
+)
 
 </script>
 

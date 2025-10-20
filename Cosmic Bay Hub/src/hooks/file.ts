@@ -1,9 +1,7 @@
-import { ref, getCurrentInstance, onMounted } from 'vue';
+import { getCurrentInstance } from 'vue';
 import { useCode } from './code';
 import { deleteFileApi } from '../api';
-import { useRouter } from 'vue-router';
 import { useUserStore } from '../store/userStore';
-import type { ArticleData } from '../utils/interface';
 
 const { tackleCode } = useCode();
 const userStore = useUserStore();

@@ -19,6 +19,7 @@ export const useSubsetStore = defineStore('subset', {
         n = n - state.data[i].value
       }
       return { id: arr.join(','), name: "未分类", value: n }
+      // return { id: "-1", name: "未分类", value: n }
     }
   },
   actions: {

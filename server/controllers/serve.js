@@ -234,7 +234,7 @@ exports.deleteArticle = async (req, res) => {
 //文章不同状态条数
 exports.articleStateCount = async (req, res) => {
   let unpublish = await dbModel.articleCount(0, -1, "", 0)
-  let publish = await dbModel.articleCount(0, -1, "", 0)
+  let publish = await dbModel.articleCount(1, -1, "", 0)
   //拼接数据
   let message = [
     {

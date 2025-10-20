@@ -31,7 +31,7 @@ export function useArticle() {
   //收取cover封面
   const cover = ref();
   const coverData = (e: any) => {
-    console.log(e)
+    // console.log(e)
     cover.value = e;
   }
 
@@ -43,7 +43,6 @@ export function useArticle() {
       let nowTime = new Date();
       nowMoment.value = time(nowTime);
     }
-    console.log(formData.value)
     if (formData.value && formData.value.title && !id.value) {  //只有id不存在的时候才会新建（第一次保存）
       let value = {
         ...formData.value,
@@ -52,6 +51,9 @@ export function useArticle() {
           state: e,
           moment: new Date(),
         }
+      }
+      if (cover.value) {
+        value.cover = cover.value
       }
       let request = {
         token: userStore.token,
@@ -66,7 +68,12 @@ export function useArticle() {
             proxy.$message({ type: 'primary', message: '保存成功' })
           } else if (e == 1) {
             proxy.$message({ type: 'primary', message: '发布成功' })
-            router.push('/article')
+            if (request.value.classify == 0) {
+              router.push('/article')
+            } else {
+              router.push('/gallery')
+            }
+
           }
         }
       })
@@ -78,6 +85,9 @@ export function useArticle() {
           content: editorData.value,
           state: e,
         }
+      }
+      if (cover.value) {
+        value.cover = cover.value
       }
       let request = {
         token: userStore.token,
@@ -91,7 +101,11 @@ export function useArticle() {
             proxy.$message({ type: 'primary', message: '保存成功' })
           } else if (e == 1) {
             proxy.$message({ type: 'primary', message: '发布成功' })
-            router.push('/article')
+            if (request.value.classify == 0) {
+              router.push('/article')
+            } else {
+              router.push('/gallery')
+            }
           }
         }
       })
@@ -108,6 +122,7 @@ export function useArticle() {
   const count = ref<number>(0);
 
   const getArticleData = (req: any) => {
+    // req.subsetId = formData.value.subset_id
     articleApi(req).then((res: any) => {
       if (tackleCode(res.code)) {
         if (req.count) {    //count是true表示获取总数，false表示不获取
@@ -167,6 +182,7 @@ export function useArticle() {
       if (tackleCode(res.code)) {
         //把用不上的字段删去
         let Content = res.data.content
+        let cover = res.data.cover
         // let { id, views, moment, content, state, ...formData } = res.data
         let formData = res.data
         delete formData.id;
@@ -179,7 +195,8 @@ export function useArticle() {
         //无论是否有 label，都初始化为数组。否则之后子孙组件会继承undefined
         formData.label = formData.label ? formData.label.split(',') : [];
 
-        defaultArticle.value = { Content, formData }
+        defaultArticle.value = { Content, formData, cover }
+
       }
     })
   }

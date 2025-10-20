@@ -3,7 +3,7 @@
   <div class="edit-gallery">
     <div class="edit-gallery_topbar">
       <!-- <p class="edit-gallery_topbar-title">新建博客文章</p> -->
-       <!-- 动态标题：根据isUpdate的值切换显示文本 -->
+      <!-- 动态标题：根据isUpdate的值切换显示文本 -->
       <p class="edit-gallery_topbar-title" @click="backHome">
         {{ isUpdate ? '编辑博客文章' : '新建博客文章' }}
       </p>

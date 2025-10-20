@@ -19,7 +19,7 @@
           <!-- </yk-text> -->
         </yk-space>
       </yk-space>
-      <div :class="{ introduce: props.classify == 0 }">
+      <div :class="{ introduce: props.classify == 0 }" style="width: 100%;">
         <yk-text-area v-model="formData.introduce" :max-length="800" placeholder="请输入简介" :auto-size="raws" >
         </yk-text-area>
       </div>
@@ -72,11 +72,10 @@ const props = withDefaults(defineProps<FormProps>(), {
   classify: 0,
   form: () => ({
     title: "",
-    subset_id: undefined,
+    subset_id: -2,
     label: [],
     introduce: '',
-    cover: '',
-    classify: 0
+    cover: ''
   })
 })
 
@@ -92,6 +91,7 @@ const formData = ref<FormData>({
   // 再定义 label：如果 props.form 有 label 就用它，否则用空数组
   label: props.form.label ?? [],
   classify: props.classify,
+  subset_id: props.form.subset_id
 })
 
 
@@ -132,6 +132,7 @@ const subsetSelect = (e: number) => {
     subset_id: e
   };
   nowSubset(e);
+  console.log(e)
 };
 
 //获取当前分类
@@ -210,7 +211,16 @@ const handleSuccess = (res: any) => {
 watch(
   () => ({ ...formData.value }), // 创建一个新对象确保触发
   (newVal) => {
-    emitter.emit('get-form-data', newVal); // 发送事件
+
+    //根据 props.classify 补充 classify 字段
+    const newData = {
+      ...newVal,
+      classify: props.classify, // 自动添加分类标识（0 或 1）
+    };
+
+    emitter.emit('get-form-data', newData); // 发送事件
+    //触发组件事件（供 EditGalleryView 使用）
+    emits('get-form-data', newData);
   },
   { deep: true, immediate: true }
 );
@@ -254,7 +264,6 @@ watch(
 onMounted(() => {
   getSubset(props.classify);
   getLabel();
-  console.log(props.form)
   // if (props.form) {
   //   formData.value = { ...props.form };
   // }
@@ -294,7 +303,6 @@ onMounted(() => {
   }
 
   .introduce {
-    width: 100%;
     border-bottom: 1px solid @gray-2;
   }
 
