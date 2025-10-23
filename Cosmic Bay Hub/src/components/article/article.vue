@@ -1,14 +1,16 @@
 <template>
-  <yk-space dir="vertical" style="width: 100%;" size="xl">
-    <articleItem v-for="item in articleList" :data="item" :key="item.id"
-      @delete="deleteArticle" @state="updateState" :searchTerm="props.searchTerm">
-    </articleItem>
-    <div class="pagination" v-show="count/props.pageSize > 1">
-      <yk-pagination :total="count" size="m" @change="changePage" :default-page-size="props.pageSize"></yk-pagination>
+  <div>
+    <yk-space dir="vertical" style="width: 100%;" size="xl">
+      <articleItem v-for="item in articleList" :data="item" :key="item.id"
+        @delete="deleteArticle" @state="updateState" :searchTerm="props.searchTerm">
+      </articleItem>
+      <div class="pagination" v-show="count/props.pageSize > 1">
+        <yk-pagination :total="count" size="m" @change="changePage" :default-page-size="props.pageSize"></yk-pagination>
+      </div>
+    </yk-space>
+    <div class="empty" v-show="count==0">
+      <yk-empty description="没有对应内容" type="secondary" />
     </div>
-  </yk-space>
-  <div class="empty" v-show="count==0">
-    <yk-empty description="没有对应内容" type="secondary" />
   </div>
 </template>
 

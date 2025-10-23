@@ -72,8 +72,6 @@ const handleSuccess = (res: { code: number; data:FileData}) => {
       id: res.data.id,
       url: res.data.url
     }
-    console.log(photo)
-    console.log(fileList.value)
     fileList.value.push(photo)
     emits("editors", JSON.stringify(fileList.value))
     //如果当前没有封面，我们要迅速的把这一张定为封面

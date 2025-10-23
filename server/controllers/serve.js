@@ -392,7 +392,7 @@ exports.getFile = async (req, res) => {
       code: 200,
       data: {
         count,
-        result,
+        list: result,
       }
     })
   })
@@ -417,7 +417,7 @@ exports.deleteFile = async (req, res) => {
   let data = req.body;
   await dbModel.deleteFile(data.filesId).then(async () => {
     //处理文件真实的删除
-    mkdir.delFiles(data.filesUrl)
+    // mkdir.delFiles(data.filesUrl)
     res.send({
       code: 200,
     })
@@ -443,18 +443,11 @@ exports.getDiary = async (req, res) => {
       let c = await dbModel.diaryCount(data.serchTerm)
       count = c[0].count;
     }
-    if (result.length > 0) {
-      for (let i = 0; i < result.length; i++) {
-        if (result[i].picture) {
-          result[i].picture = result[i].picture.split(",")
-        }
-      }
-    }
     res.send({
       code: 200,
       data: {
         count,
-        result
+        list: result
       }
     })
   })
@@ -463,9 +456,11 @@ exports.getDiary = async (req, res) => {
 //新建日记
 exports.createDiary = async (req, res) => {
   let data = req.body;
-  await dbModel.createDiary(data.value).then(() => {
+  data.value.moment = formatLocalDate(data.value.moment);
+  await dbModel.createDiary(data.value).then((result) => {
     res.send({
       code: 200,
+      id: result.insertId
     })
   })
 }

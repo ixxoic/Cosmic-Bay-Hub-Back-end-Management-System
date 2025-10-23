@@ -79,6 +79,21 @@ export const gainArticleApi = (data: object) => fetch.post('/gainArticle', data)
 //删除文件
 export const deleteFileApi = (data: object) => fetch.post('/deleteFile', data)
 
+//新建日记
+export const createDiaryApi = (data: object) => fetch.post('/createDiary', data)
+
+//获取日记
+export const diaryApi = (data: object) => fetch.post('/diary', data)
+
+//删除日记
+export const deleteDiaryApi = (data: object) => fetch.post('/deleteDiary', data)
+
+//获取文件
+export const fileApi = (data: object) => fetch.post('/file', data)
+
+//移动文件
+export const removeFileApi = (data: object) => fetch.post('/removeFile', data)
+
 
 
 

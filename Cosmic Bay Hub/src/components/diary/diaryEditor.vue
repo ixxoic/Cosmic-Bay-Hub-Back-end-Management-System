@@ -31,20 +31,20 @@
       <yk-text-area v-model="diaryForm.content" :max-length="1600" placeholder="请输入..."
         :auto-size="{minRows: 30, maxRows: 30}"></yk-text-area>
       <div class="diary-editor_picture">
-        <yk-upload :upload-url="uploadUrl" :file-list="diaryForm.picture" accept="image/*" @handleSuccess="handleSuccess" @handleDelete="deletePhoto"></yk-upload>
+        <yk-upload :upload-url="uploadUrl" :file-list="fileList" accept="image/*" @handleSuccess="handleSuccess" @handleDelete="deletePhoto"></yk-upload>
       </div>
     </div>
     <div class="diary-editor_foot">
       <yk-space size="s">
-        <yk-button type="secondary">取消</yk-button>
-        <yk-button>新建日记</yk-button>
+        <yk-button type="secondary" @click="cancel">取消</yk-button>
+        <yk-button @click="newDiary">新建日记</yk-button>
       </yk-space>
     </div>
   </div>
 </template>
 
 <script setup lang="ts" name="diaryEditor">
-import { ref } from 'vue';
+import { getCurrentInstance, ref } from 'vue';
 import { weathers } from '../../utils/weather';
 import { moods } from '../../utils/moods';
 import type { DiaryData } from '../../utils/interface';
@@ -52,9 +52,16 @@ import { baseUrl } from '../../utils/env';
 import { useFile } from '../../hooks/file';
 import type { FileData } from '../../utils/interface';
 import { useCode } from '../../hooks/code';
+import { useUserStore } from '../../store/userStore';
+import { createDiaryApi } from '../../api';
 
 
+const userStore = useUserStore()
 const { tackleCode } = useCode();
+
+const proxy: any = getCurrentInstance()?.proxy
+
+const emits = defineEmits(["diaryData"])
 
 const diaryForm = ref<DiaryData>({ weather_id: 0, mood: 0 })
 
@@ -73,23 +80,6 @@ const selectMood = (id: number) => {
   diaryForm.value.mood = id;
 }
 
-//删除图片
-const {deleteFile} = useFile()
-// const deletePhoto1 = (e: { id: number; url: string}) => {
-//   fileList.value = fileList.value.filter((obj: any) => {
-//     return obj.id !== e.id
-//   })
-
-//   // emits("editors", fileList.value)
-//   //上面是静态删除
-//   //现在是动态删除
-//   deleteFile(e)
-// }
-
-const deletePhoto = (e: { id: number; url: string}) => {
-  console.log(e)
-}
-
 //图片成功上传的回调
 const handleSuccess = (res: { code: number; data:FileData}) => {
   if (tackleCode(res.code)) {
@@ -99,10 +89,52 @@ const handleSuccess = (res: { code: number; data:FileData}) => {
       url: res.data.url
     }
     fileList.value.push(photo)
-    // emits("editors", JSON.stringify(fileList.value))
   }
 }
 
+//附件图片的删除
+const {deleteFile} = useFile()
+
+const deletePhoto = (e: any) => {
+  // e[0]是文件删除成功回调传回来的第一个参数，表示删除的是第几个文件？
+  let dFile = fileList.value[e[0]]
+  //后端的删除
+  deleteFile(dFile)
+  //前端删除
+  fileList.value.splice(e[0], 1)
+}
+
+//新建日记
+const newDiary = () => {
+  if (fileList.value.length > 0) {
+    diaryForm.value.picture = fileList.value.map((obj: any) => JSON.stringify(obj)).join(" ")
+  }
+  diaryForm.value.moment = new Date();
+  let data = {
+    token: userStore.token,
+    value: diaryForm.value
+  }
+  createDiaryApi(data).then((res: any) => {
+    if (tackleCode(res.code)) {
+      //把新建的日记传给父组件
+      let data = diaryForm.value  //现在的日记数据是不包含id的，因为id是在我们插入数据库时生成的
+      data.id = res.id        //所以要从数据库返回的结果中取得id
+      emits("diaryData", data)
+      //把内容清空
+      diaryForm.value = { weather_id: 0, mood: 0 }
+      fileList.value = []
+      proxy.$message({type: 'primary', message: '发布成功'})
+    }
+  })
+}
+
+//取消发布
+const cancel = () => {
+  //把内容清空
+  diaryForm.value = { weather_id: 0, mood: 0 }
+  fileList.value = []
+  proxy.$message({type: 'primary', message: '取消成功'})
+}
 </script>
 
 <style lang="less" scoped>

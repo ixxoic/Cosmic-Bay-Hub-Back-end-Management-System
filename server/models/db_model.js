@@ -220,7 +220,7 @@ exports.fileCount = (subsetId) => {
   if (subsetId > -1 && typeof subsetId == 'number') {
     _sql = `select count(*) as count from file where subset_id="${subsetId}";`
   } else if (typeof subsetId == 'string') {
-    _sql = `select count(*) as count from file where subset_id not in ("${subsetId}");`
+    _sql = `select count(*) as count from file where subset_id is null or subset_id not in ("${subsetId}");`
   } else {
     _sql = `select count(*) as count from file;`
   }
@@ -233,7 +233,7 @@ exports.getFilePage = (pageSize, nowPage, subsetId) => {
   if (subsetId > -1 && typeof subsetId == 'number') {
     sql = `select * from file where subset_id="${subsetId}" order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
   } else if (typeof subsetId == 'string') {
-    sql = `select * from file where subset_id not in ("${subsetId}") order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
+    sql = `select * from file where subset_id is null or subset_id not in (${subsetId}) order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
   } else {
     sql = `select * from file order by id desc limit ${(nowPage - 1) * pageSize}, ${pageSize};`
   }
@@ -254,7 +254,7 @@ exports.deleteFile = (id) => {
     _sql = `delete from file where id="${id}";`
   } else {
     //批量删除
-    _sql = `delete from file where id in ("${id}");`
+    _sql = `delete from file where id in (${id});`
   }
 
   return db.query2(_sql)
@@ -262,7 +262,8 @@ exports.deleteFile = (id) => {
 
 //移动文件(其实就是修改文件的分组)
 exports.removeFile = (id, subsetId) => {
-  let _sql = `update file set subset_id="${subsetId}" where id="${id}";`
+  let _sql = `update file set subset_id="${subsetId}" where id in (${id});`
+  return db.query2(_sql)
 }
 
 //获取日记

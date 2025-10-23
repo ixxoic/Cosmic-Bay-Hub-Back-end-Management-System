@@ -26,11 +26,12 @@ export type SubsetData = {
 export interface FileData {
   id: number;
   url: string;  //地址路径
-  fileName: string;  //文件名
+  file_name: string;  //文件名
   format: string;  //格式
-  subsetId?: number;  //所属类型
+  subset_id?: number;  //所属类型
   selected?: boolean;  //是否选择
   isLike?: boolean;  //是否收藏
+  moment: Date
 }
 
 //标签
@@ -64,7 +65,7 @@ export interface DiaryData {
   weather_id: number;
   mood: number;
   content?: string;
-  picture?: string[];
+  picture?: string;
 }
 
 //表单数据

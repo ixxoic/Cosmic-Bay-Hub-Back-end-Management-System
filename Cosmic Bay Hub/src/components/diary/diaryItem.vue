@@ -4,7 +4,7 @@
       <div class="diary-item_toptitle">
         <yk-space dir="vertical" :size="4">
           <p class="diary-item_title">
-            {{ props.data?.title }}
+            <span v-html="title"></span>
             <img :src="'./src/assets/' + weathers[props.data?.weather_id!].icon" alt="">
             <img :src="'./src/assets/' + moods[props.data?.mood!].icon" alt="">
           </p>
@@ -15,7 +15,7 @@
           <IconDeleteOutline class="diary-item_delete"/>
         </yk-popconfirm>
       </div>
-      <yk-text>{{ props.data?.content }}</yk-text>
+      <p v-html="content"></p>
       <div class="images">
         <yk-image-preview-group :src-list="pictures" width="80" height="80" fit="cover"></yk-image-preview-group>
       </div>
@@ -24,15 +24,18 @@
 </template>
 
 <script setup lang="ts" name="diaryItem">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { DiaryData } from '../../utils/interface';
 import { momentl } from '../../utils/moment';
 import { weathers } from '../../utils/weather';
 import { moods } from '../../utils/moods';
+import { baseImgPath } from '../../utils/env';
+import { highlightKeywords } from '../../utils/highlight';
 
 //接收父组件传来的props
 type diaryItemProps = {
   data?: DiaryData
+  serchTerm?: string
 }
 
 const props = withDefaults(defineProps<diaryItemProps>(), {
@@ -42,15 +45,20 @@ const emits = defineEmits(["delete"]);
 
 //拼接图片地址
 const pictures = computed(() => {
+  // console.log(props.data?.picture)
   if (props.data?.picture) {
     //深拷贝
-    let arr = JSON.parse(JSON.stringify(props.data.picture))
+
+    let arr = props.data?.picture.split(" ").map((obj: string) => JSON.parse(obj))
+    // let arr = JSON.parse(props.data?.picture[1])
+    let pic = [];
     for (let i = 0; i < arr.length; i++){
-      arr[i] = './src/assets/images/' + arr[i]
+      pic.push(baseImgPath + '/' + arr[i].url)
     }
-    return arr
+  // console.log(pic)
+
+  return pic
   }
-  return undefined
 })
 
 
@@ -58,6 +66,23 @@ const pictures = computed(() => {
 const deleteDiary = () => {
   emits("delete", props.data?.id);
 }
+
+//高亮标题和内容
+const content = ref(props.data?.content)
+const title = ref(props.data?.title)
+const highlight = (key?: string) => {
+  if (props.data?.content) {
+    content.value = highlightKeywords(props.data?.content, key)
+  }
+  title.value = highlightKeywords(props.data?.title!, key)
+}
+
+watch(
+  () => props.serchTerm,
+  (e) => {
+    highlight(e)
+  }
+)
 
 </script>
 
@@ -79,6 +104,9 @@ const deleteDiary = () => {
       align-items: center;
       font-size: 20px;
       font-weight: 600;
+      .highlight {
+        font-weight: 600;
+      }
 
       img {
         margin-left: @space-s;
@@ -111,6 +139,12 @@ const deleteDiary = () => {
 
     .yk-space {
       gap: 8px;
+    }
+  }
+
+  .diary-item {
+    .highlight {
+      font-weight: 600;
     }
   }
 </style>

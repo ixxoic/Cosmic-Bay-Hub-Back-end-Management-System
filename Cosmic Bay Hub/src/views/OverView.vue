@@ -1,7 +1,7 @@
 <template>
   <HeadBar></HeadBar>
   <yk-space dir="vertical" size="xl">
-    <TopTitle :is-search="false"></TopTitle>
+    <TopTitle :is-search="false" :name="name"></TopTitle>
     <gather></gather>
     <yk-space style="width: 100%;" size="xl">
       <datas></datas>
@@ -16,6 +16,8 @@ import gather from '../components/overview/gather.vue'
 import datas from '../components/overview/datas.vue';
 import { comment } from '../components/reply/index';
 import HeadBar from '../components/bar/HeadBar.vue';
+
+const name = "总览数据"
 </script>
 
 <style lang="less" scoped>

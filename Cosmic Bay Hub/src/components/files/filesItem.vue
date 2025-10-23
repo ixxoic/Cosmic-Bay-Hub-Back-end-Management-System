@@ -7,7 +7,7 @@
           <IconStarFill @click="updateLike(props.data?.id!)"/>
         </yk-space>
         <yk-space>
-          <IconDeleteOutline class="file-item_tool_delete" @click="deleteFile(props.data?.id!)"/>
+          <IconDeleteOutline class="file-item_tool_delete" @click="deleteFile()"/>
           <yk-popconfirm title="选择分组" placement="bottom" trigger="click" @cancel="cancel" @confirm="confirm">
             <IconSwitchOutline class="file-item_tool_switch"/>
             <template #content>
@@ -26,17 +26,17 @@
       </div>
     </div>
     <div class="file-item_name">
-      <p class="file-item_nameOfFile">{{ props.data?.fileName }}</p>
-      <p>.{{ props.data?.format }}</p>
+      <p class="file-item_nameOfFile">{{ props.data?.url }}</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts" name="filesItem">
-import { ref,computed,getCurrentInstance } from 'vue';
+import { ref,computed } from 'vue';
 import type { FileData } from '../../utils/interface';
 import { useSubsetStore } from '../../store/subsetStore';
 import './files.less'
+import { baseImgPath } from '../../utils/env';
 
 type FilesItemProps = {
   data?: FileData
@@ -49,23 +49,21 @@ const emits = defineEmits(['changeLike', 'changeSubset', 'delete', 'selected']);
 
 //图片路径
 const url = computed(() => {
-  return "src/assets/images/"+props.data?.url
+  return baseImgPath+"/"+props.data?.url
 })
 
 //切换分组的气泡确认框
-const proxy: any = getCurrentInstance()?.proxy
 function cancel() {
   // proxy.$message({ type: 'warning', message: '你点击了取消按钮' })
 }
 function confirm() {
   //如果当前选择和之前不同
-  if (subsetSelectedId.value != props.data?.subsetId) {
+  if (subsetSelectedId.value != props.data?.subset_id) {
     let data = {
       id: props.data?.id,
       subsetId: subsetSelectedId.value,
     }
     emits("changeSubset", data);
-    proxy.$message({ type: 'primary', message: '修改分组成功' })
   }
 }
 
@@ -73,15 +71,15 @@ function confirm() {
 const subsetStore = useSubsetStore();
 
 //当前选择的分类id
-const subsetSelectedId = ref<number|string>(props.data?.subsetId!);
+const subsetSelectedId = ref<number|string>(props.data?.subset_id!);
 //切换分类选择
 const changeOption = (e: number|string) => {
   subsetSelectedId.value = e;
 }
 
 //删除文件
-const deleteFile = (e: number|string) => {
-  emits("delete", e);
+const deleteFile = () => {
+  emits("delete", props.data?.id, props.data?.url);
 }
 
 //选中文件
